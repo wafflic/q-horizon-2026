@@ -1,0 +1,109 @@
+{
+  "quantum": {
+    "4q_angle_L2": {
+      "circuit_build_wall_sec": 4.355,
+      "epoch_secs": [
+        1.347,
+        1.334,
+        1.341
+      ],
+      "mean_sec_per_epoch": 1.341,
+      "n_samples": 1200,
+      "n_qubits": 4,
+      "batch": 32
+    },
+    "6q_dense_L2": {
+      "circuit_build_wall_sec": 0.0,
+      "epoch_secs": [
+        2.269,
+        2.241,
+        2.266
+      ],
+      "mean_sec_per_epoch": 2.259,
+      "n_samples": 1200,
+      "n_qubits": 6,
+      "batch": 32
+    },
+    "8q_angle_top8_L2": {
+      "circuit_build_wall_sec": 0.001,
+      "epoch_secs": [
+        3.015,
+        2.938,
+        2.972
+      ],
+      "mean_sec_per_epoch": 2.975,
+      "n_samples": 1200,
+      "n_qubits": 8,
+      "batch": 32
+    },
+    "4q_amplitude_L2": {
+      "circuit_build_wall_sec": 0.001,
+      "epoch_secs": [
+        1.223,
+        1.185,
+        1.196
+      ],
+      "mean_sec_per_epoch": 1.202,
+      "n_samples": 1200,
+      "n_qubits": 4,
+      "batch": 32
+    }
+  },
+  "classical": {
+    "logreg_fit_sec": 0.021,
+    "rf100_fit_sec": 0.57,
+    "svc_fit_sec": 0.041,
+    "svc_predict_300val_sec": 0.017
+  },
+  "measured_sec_per_epoch": {
+    "4q_angle_L2": 1.341,
+    "6q_dense_L2": 2.259,
+    "8q_angle_top8_L2": 2.975,
+    "4q_amplitude_L2": 1.202
+  },
+  "extrapolated_sec_per_epoch": {
+    "8q_angle_L2": 2.975,
+    "8q_angle_L3": 4.4625,
+    "6q_dense_L2": 2.259,
+    "6q_dense_L3": 3.3884999999999996,
+    "4q_amplitude_L2": 1.202,
+    "4q_amplitude_L3": 1.803,
+    "4q_amplitude_L4": 2.404,
+    "4q_reup_R2": 2.682,
+    "4q_reup_R3": 4.023,
+    "4q_reup_R4": 5.364
+  },
+  "projection": {
+    "quantum_configs": [
+      "8q_angle_L2",
+      "8q_angle_L3",
+      "6q_dense_L2",
+      "6q_dense_L3",
+      "4q_amplitude_L2",
+      "4q_amplitude_L3",
+      "4q_amplitude_L4",
+      "4q_reup_R2",
+      "4q_reup_R3",
+      "4q_reup_R4"
+    ],
+    "n_seeds": 3,
+    "avg_epochs_assumed": 30,
+    "total_quantum_hours": 0.7640750000000001,
+    "total_classical_hours": 0.0005616666666666667,
+    "total_hours_1_worker": 0.7646366666666666,
+    "total_hours_2_workers": 0.3823183333333333,
+    "hours_until_freeze": 16
+  },
+  "rf_sanity_check": {
+    "train_A_rows": 1200,
+    "train_B_rows": 8300,
+    "val_rows": 300,
+    "val_acc_1200": 0.87,
+    "val_acc_8300": 1.0,
+    "val_f1_1200": 0.8518518518518519,
+    "val_f1_8300": 1.0,
+    "diff_acc": 0.13,
+    "diff_f1": 0.14814814814814814
+  },
+  "credit": "Adapted from Phase 0 audit pilot_timing.py (branch wafflic/phase0-audit)"
+}
