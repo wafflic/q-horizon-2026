@@ -71,6 +71,16 @@ def _reset_registered_models() -> None:
     _REGISTERED_MODELS.clear()
 
 
+def set_output_dirs(results_dir: Path = None, predictions_dir: Path = None) -> None:
+    """Override output directories (for smoke tests / isolation)."""
+    global RESULTS_DIR, PREDICTIONS_DIR, METRICS_CSV
+    if results_dir is not None:
+        RESULTS_DIR = Path(results_dir)
+    if predictions_dir is not None:
+        PREDICTIONS_DIR = Path(predictions_dir)
+    METRICS_CSV = RESULTS_DIR / "metrics.csv"
+
+
 def _register_model_name(name: str) -> None:
     """Enforce unique model_name per configuration."""
     if name in _REGISTERED_MODELS:

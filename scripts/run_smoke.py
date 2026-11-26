@@ -19,6 +19,19 @@ from vqc_trainer import VQCTrainer, _reset_registered_models
 
 
 def main():
+    # Isolated output directory for smoke test
+    smoke_dir = Path("results/smoke")
+    smoke_pred_dir = smoke_dir / "predictions"
+    # Clean previous run
+    if smoke_dir.exists():
+        import shutil
+        shutil.rmtree(smoke_dir)
+    smoke_pred_dir.mkdir(parents=True, exist_ok=True)
+
+    # Set isolated output directories
+    from vqc_trainer import set_output_dirs
+    set_output_dirs(results_dir=smoke_dir, predictions_dir=smoke_pred_dir)
+
     _reset_registered_models()
 
     print("Loading data...")
@@ -90,16 +103,16 @@ def main():
     assert metrics["test_roc_auc"] == ""
     assert metrics["train_time_sec"] > 0
 
-    # Check CSV written
-    csv_path = Path("results/metrics.csv")
+    # Check CSV written (isolated)
+    csv_path = smoke_dir / "metrics.csv"
     assert csv_path.exists(), "Metrics CSV not written"
     with open(csv_path) as f:
         lines = f.readlines()
     assert len(lines) == 2, f"Expected header + 1 row, got {len(lines)} lines"
     print(f"CSV row: {lines[1].strip()}")
 
-    # Check predictions NOT written (since final=False)
-    pred_path = Path("results/predictions/smoke_angle_L2_seed42.npy")
+    # Check predictions NOT written (since final=False) - isolated
+    pred_path = smoke_pred_dir / "smoke_angle_L2_seed42.npy"
     assert not pred_path.exists(), f"Predictions written despite final=False: {pred_path}"
 
     print("\nSmoke test PASSED")
@@ -111,6 +124,8 @@ def main():
     # Final run with final=True to verify predictions work
     print("\n--- Verifying final=True works ---")
     _reset_registered_models()
+    from vqc_trainer import set_output_dirs
+    set_output_dirs(results_dir=smoke_dir, predictions_dir=smoke_pred_dir)
     trainer2 = VQCTrainer(
         n_qubits=n_qubits,
         build_circuit=build_circuit,
@@ -134,7 +149,7 @@ def main():
     assert metrics2["test_acc"] != ""
     assert metrics2["test_f1"] != ""
     assert metrics2["test_roc_auc"] != ""
-    pred_path2 = Path("results/predictions/smoke_angle_L2_final_seed42.npy")
+    pred_path2 = smoke_pred_dir / "smoke_angle_L2_final_seed42.npy"
     assert pred_path2.exists()
     probs = np.load(pred_path2)
     assert probs.shape == (10,)
