@@ -29,3 +29,8 @@ Coordinator: OpenCode agent session (Orca orchestration). Workers report to the 
 - Plan's `qml.specs()` gate-count claim is unsafe for AmplitudeEmbedding state prep — decomposition required (handled in the Phase 1 contract).
 - Plan's RF "2,000 vs 10,000 rows" sanity check must exclude test rows and compare on the same validation rows (handled in the Phase 1 contract).
 - Machine notes: default Python 3.14 lacks ML wheels — use the shared 3.10 venv; TLS to archive.ics.uci.edu fails from python urllib (curl.exe works); machine clock is not NTP-synced.
+
+## Phase status
+- P0 audit: DONE (wafflic/phase0-audit, commit 203cf47).
+- P1 contract: DONE + INTEGRATED on `integration` (worker branch wafflic/phase1-contract; integration commits incl. eb4e274, e15471f, 2eaae9b). Note: worker's fix report referenced commit 937dcc2, but the code fix was actually uncommitted in its worktree; coordinator verified and committed the working-tree state (eb4e274) — disclosure recorded in AI_USAGE_LOG.md. Measured pilot: full matrix ≈ 0.8 h single-worker / 0.4 h two-worker (scripts/pilot_results.json).
+- P2: tasks A (8q angle VQC + RF) and B (6q dense angle VQC + parameter-matched MLP) starting from `integration`; C (4q amplitude + RBF-SVM) and D (4q re-uploading + LogReg) after A/B settle.
