@@ -1,0 +1,130 @@
+--- PAGE 1 ---
+Q//Horizon 2026 - Problem Statement and
+Judging Rubric
+Released ​Nov 8, 2026 · Quantum Computing Competition · The American University in
+Cairo · Afretec Network
+Your challenge
+Can a quantum model learn to classify real-world data - and when is it worth it?
+Pick a dataset that interests your team, build a quantum machine learning classifier, and
+put it side by side with a classical model. Then tell us what you discovered: where the
+quantum approach works, where it struggles, and why.
+You do not need to beat the classical model. We are looking for curiosity, sound
+experiments and honest conclusions.
+Getting started
+Work through the Q//Horizon starter material first.
+Recommended reading: Introduction to Quantum Machine Learning (IBM Quantum
+Learning). It covers data encoding, quantum kernels and variational quantum
+classifiers.
+Start small: a simple dataset and a working model first, then improve it.
+Ground rules
+Team: up to 4 members, as registered.
+Data: any public classification dataset. Tell us where it comes from.
+Tools: any framework you like (for example Qiskit or PennyLane). Simulators are fine;
+keep circuits to 10 qubits or fewer.
+Support: there are no live sessions. Work from the starter material and the public
+documentation of your tools.
+AI tools: welcome. Just tell us in your report how you used them.
+Credit: name the source of any code you reuse.
+Q//Horizon 2026 - Problem Statement and Judging Rubric
+Page 1 of 4
+--- PAGE 2 ---
+Aim higher: Bronze, Silver, Gold
+Each level builds on the one before. The further you go, the more points you can earn.
+What to submit
+Submit by Nov 28, 23:59 Cairo time using this link: [to be added].
+1. Code: a notebook or repository we can run, with a short README.
+2. Report (max 4 pages, PDF): your question and dataset, your approach, your results,
+what you learned, how you used AI tools, and who did what.
+3. Slides: for a 5-minute talk at the closing event on Nov 30, followed by 3 minutes of
+questions.
+How you will be judged
+Each team is scored out of 100 points. Your code and report are scored before the closing
+event, and your presentation on Nov 30.
+Level
+Goal
+Bronze
+Get it working. Train and test a quantum classifier
+and a classical model on your data.
+Silver
+Make it solid. Explain your design choices and
+compare both models fairly.
+Gold
+Dig deeper. Try different encodings or circuits, test
+what changes the results, and explain why.
+Criterion
+Points
+What judges look for
+Working solution
+20
+It runs, and we can reproduce your results.
+Quantum model design
+20
+You explain why you chose your encoding, circuit
+and training setup.
+Fair comparison
+20
+Both models are tested on the same data in the
+same way, and results are reported accurately.
+Q//Horizon 2026 - Problem Statement and Judging Rubric
+Page 2 of 4
+--- PAGE 3 ---
+Ties are broken by the Fair comparison score, then by Depth of insight.
+Presentation (15 points)
+Key dates
+Criterion
+Points
+What judges look for
+Depth of insight
+15
+You go beyond one experiment and discuss
+honestly where quantum helps or does not.
+Code and report quality
+10
+Clear code and a clear report, with sources and AI
+use stated.
+Presentation
+15
+See the breakdown below.
+Total
+100
+Criterion
+Points
+What judges look for
+Problem and approach
+4
+Why this dataset, and how your quantum model
+works, in plain terms.
+Results and takeaways
+4
+Your key numbers for both models, and an honest
+conclusion.
+Clarity and timing
+3
+Clear slides and story, within 5 minutes.
+Questions
+4
+Confident, accurate answers; every member can
+explain the work.
+Total
+15
+Date
+Milestone
+Nov 8
+Problem statement, rubric and starter material
+released
+Nov 8 - Nov 28
+Teams work on the challenge
+Nov 28, 23:59
+Submission deadline
+Q//Horizon 2026 - Problem Statement and Judging Rubric
+Page 3 of 4
+--- PAGE 4 ---
+Questions about the rules: reply to the email that brought you this document.
+Date
+Milestone
+Nov 30
+Closing event at The American University in Cairo,
+New Cairo Campus: presentations, judging and
+awards
+Q//Horizon 2026 - Problem Statement and Judging Rubric
+Page 4 of 4

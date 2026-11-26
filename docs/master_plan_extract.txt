@@ -1,0 +1,883 @@
+--- PAGE 1 ---
+Q//Horizon 2026 — Electrical Grid Stability Master 
+Plan & 4-Person Work Breakdown 
+Project Title: Width vs. Depth Under a 10-Qubit Budget: Benchmarking Quantum Data Encodings 
+Against Classical Models on Decentralized Electrical Grid Stability 
+ 
+Competition: Q//Horizon 2026 Quantum Computing Competition (The American University in Cairo & 
+Afretec Network) 
+ 
+Dataset: UCI Electrical Grid Stability Simulated Data 
+ 
+Submission Deadline: Saturday, November 28, 2026 at 23:59 Cairo time (Team Target Buffer: 20:00 
+Cairo time) 
+ 
+Closing Event & Presentations: Monday, November 30, 2026 at AUC New Cairo Campus (5-minute talk 
++ 3-minute Q&A) 
+ 
+Hard Technical Limit: All quantum circuits strictly use 10 qubits or fewer on a simulator (PennyLane 
+recommended). 
+ 
+AI Policy: AI tools are welcome and encouraged to accelerate coding and writing, provided all usage is 
+honestly documented in the 4-page PDF report and every teammate understands and can explain the 
+work during Q&A. 
+1. Executive Strategy & Rubric Alignment 
+The Q//Horizon 2026 problem statement explicitly states that teams do not need to beat the classical 
+model. Judges score teams out of 100 points based on scientific curiosity, reproducible code, fair 
+benchmarking, and honest analysis of where quantum machine learning works, where it struggles, 
+and why. 
+How This Project Targets All 100 Points 
+Rubric Criterion 
+Max Points 
+Tie-Breaker Status 
+How Our Project Secures Full Credit 
+Working solution 
+ 
+20 pts
+ 
+—
+Clean GitHub repository with pinned 
+requirements, fixed random seeds, 
+automated scripts, and a fresh-
+environment reproducibility test 
+before submission. 
+Quantum model design 
+ 
+20 pts
+ 
+—
+Systematic comparison of 4 distinct 
+encoding strategies (8-qubit Angle, 
+6-qubit Dense Angle, 4-qubit 
+--- PAGE 2 ---
+Rubric Criterion 
+Max Points 
+Tie-Breaker Status 
+How Our Project Secures Full Credit 
+Amplitude, 4-qubit Data Re-
+uploading) with clear justification of 
+scaling, gates, and ansatz depth. 
+Fair comparison 
+ 
+20 pts
+ 
+1st Tie-Breaker
+Identical frozen stratified train/val/
+test splits for all models, zero data 
+leakage (dropping derived targets 
+and fitting scalers strictly on training 
+data), tuned classical baselines, and 
+a Parameter-Matched MLP. 
+Depth of insight 
+ 
+15 pts
+ 
+2nd Tie-Breaker
+Gold-tier width-vs-depth ablation 
+(plus optional small-data learning 
+curve), logging accuracy/F1/ROC-
+AUC alongside circuit depth, 2-qubit 
+gate count, and runtime, with honest 
+discussion of tradeoffs. 
+Code and report quality 
+ 
+10 pts
+ 
+—
+Modular codebase, concise 
+README, clean max 4-page PDF 
+report with explicit dataset citation, 
+code attributions, AI usage log, and 
+team contribution breakdown. 
+Presentation 
+ 
+15 pts
+ 
+—
+Crisp 5-minute story (Problem/
+Approach 4 pts, Results/Takeaways 
+4 pts, Clarity/Timing 3 pts) plus 
+rehearsed Q&A where all 4 
+teammates can explain both the 
+quantum and classical pipelines (4 
+pts). 
+Core Research Questions 
+1.​ Primary Question (Gold-Tier Encoding Showdown): Under a hard 10-qubit budget on smart-
+grid stability data, does a wider, shallower circuit (8-qubit Angle Encoding or 6-qubit Dense 
+Angle Encoding) outperform a narrower, deeper circuit (4-qubit Amplitude Encoding or 4-qubit 
+Data Re-uploading) in F1-score, ROC-AUC, parameter efficiency, and simulation speed? 
+2.​ Secondary Question (Fair Comparison): How do our quantum classifiers compare against 
+both a capacity-matched classical model (Parameter-Matched MLP with the same trainable 
+parameter count) and practical classical models (Logistic Regression, Tuned RBF-SVM, 
+Random Forest)? 
+3.​ Optional Bonus Question (If Ahead of Schedule by Wednesday Night): In the low-data regime 
+(N = 100, 250, 500 training samples), does a 6-qubit Quantum Kernel SVM or our best VQC 
+show different generalization behavior compared to a classical RBF-SVM? 
+--- PAGE 3 ---
+2. Technical Architecture, Dataset Guardrails & Shared Engineering 
+Contract 
+Mandatory Dataset Guardrails (UCI Electrical Grid Stability) 
+Every team member must understand these three physical and statistical properties of the dataset: 
+ 
+●​
+Guardrail 1 — Eliminate Target Leakage (Drop "stab"): The raw CSV contains 14 columns: 
+reaction times (tau1, tau2, tau3, tau4), nominal power values (p1, p2, p3, p4), price elasticity 
+coefficients (g1, g2, g3, g4), continuous stability value (stab), and binary label (stabf: "stable" 
+or "unstable"). The binary target stabf is mathematically defined by the sign of stab (stab <= 0 
+means stable; stab > 0 means unstable). Drop the "stab" column immediately upon loading. 
+Leaving it in leaks the answer directly and invalidates the project. 
+●​
+Guardrail 2 — Remove Redundant Linear Dependence (Drop "p1"): By power conservation in 
+the 4-node star grid model, p1 = -(p2 + p3 + p4) to machine precision. Dropping p1 removes 
+exact collinearity and leaves 11 clean, independent predictive features (tau1–tau4, p2–p4, 
+g1–g4). Documenting this domain insight in the report strengthens Quantum Model Design 
+and Fair Comparison. 
+●​
+Guardrail 3 — Handle Class Imbalance Properly: Across the 10,000 rows, roughly 63.8% are 
+"unstable" and 36.2% are "stable". Always use stratified splitting and evaluate every model 
+using Macro F1-Score and ROC-AUC alongside raw Accuracy. 
+Recommended Tech Stack 
+●​
+Language: Python 3.10 or 3.11 
+●​
+Quantum Framework: PennyLane using default.qubit paired with PyTorch 
+(interface="torch", diff_method="backprop"). Backpropagation on statevectors 
+makes 4-to-8 qubit training 10x to 30x faster than finite-difference or parameter-shift loops, 
+and qml.specs() directly outputs exact circuit depth and 2-qubit gate counts. 
+●​
+Classical ML & Data: scikit-learn, pandas, numpy, torch (for Parameter-Matched MLP 
+and VQC optimizer), matplotlib, seaborn. 
+●​
+Collaboration: GitHub repository with feature branches per teammate (never push untested 
+code directly to main). 
+Repository Folder Structure 
+●​
+data/raw/ — Original UCI CSV file (Data_for_UCI_named.csv). 
+●​
+data/processed/ — Frozen data_splits.npz and feature-ranking JSON generated by 
+Role C. 
+●​
+data/processed/ — Frozen data_splits.npz and top-8 feature-ranking JSON generated 
+by Person 1. 
+●​
+src/data_prep.py — Reproducible cleaning, splitting, scaling, and feature-selection script 
+(Person 1). 
+●​
+src/person1_models.py — 8-qubit Angle Encoding VQC + Random Forest baseline 
+(Person 1).src/vqc_trainer.py — Shared PennyLane + PyTorch training helper handling the 3 
+fixed seeds [42, 100, 2026], Adam optimizer, timing, qml.specs() gate counting, and 
+--- PAGE 4 ---
+standardized CSV/prediction exports (built jointly on Day 1 so all 4 teammates reuse the 
+exact same training loop). 
+●​
+ 
+●​
+src/person2_models.py — 6-qubit Dense Angle Encoding VQC + Parameter-Matched 
+MLP baseline (Person 2). 
+●​
+src/person3_models.py — 4-qubit Amplitude Encoding VQC + Tuned RBF-SVM baseline 
+(Person 3). 
+●​
+src/person4_models.py — 4-qubit Data Re-uploading VQC (R = 2, 3, 4 blocks) + Logistic 
+Regression baseline (Person 4). 
+●​
+src/evaluate.py — Unified evaluation, statistical aggregation across seeds, and 
+publication figure generator (Person 3). 
+●​
+results/predictions/ — Saved test-set probability predictions (.npy) for unified ROC 
+curves and confusion matrices. 
+●​
+figures/ — Final high-resolution PNG/PDF plots and circuit diagrams for the report and 
+slides. 
+●​
+notebooks/reproduce_all.ipynb — Clean master walkthrough notebook showing key 
+steps and outputs for judges (maintained by Person 2). 
+●​
+AI_USAGE_LOG.md — Running log of how AI tools were used across all 4 teammates 
+(maintained by Person 2). 
+●​
+README.md and requirements.txt — Exact reproduction instructions and pinned package 
+versions (Person 2). 
+The Shared Output Contract (Mandatory for Parallel Work) 
+To prevent merge conflicts, every model script (Classical and Quantum) must: 
+ 
+1.​ Load the exact same arrays from data/processed/data_splits.npz (generated by 
+Person 1: fixed stratified subset of 1,200 train / 300 validation / 500 test samples so VQCs 
+train fast across multiple seeds while test evaluation remains statistically solid). 
+2.​ Run across the exact same 3 fixed random seeds: [42, 100, 2026] (reporting mean and 
+standard deviation). 
+3.​ Save a standardized metrics CSV row with these exact columns:​
+model_name, model_type, encoding, qubits, num_features, layers, 
+trainable_params, circuit_depth, two_qubit_gates, train_time_sec, 
+seed, val_f1, test_acc, test_f1, test_roc_auc​
+(For classical models, set qubits, circuit_depth, and two_qubit_gates to 0 or N/A.) 
+4.​ Save test-set predicted probabilities to results/predictions/{model_name}
+_seed{seed}.npy so Person 3 can plot unified ROC curves and confusion matrices without 
+re-running models. 
+3. Fairly Balanced 4-Person Work Division (1+1+1+1 Symmetry) 
+To ensure every teammate has an equal workload (~9.5 to 11 hours total with AI tools, ~6 to 6.5/10 
+difficulty) AND can confidently answer judge questions during the 3-minute Q&A, each person owns: 
+--- PAGE 5 ---
+ 
+1. Exactly 1 Quantum Model (all strictly 4 to 8 qubits, reusing the shared src/vqc_trainer.py 
+loop) 
+Teammate 
+Quantum Model (1 
+Each) 
+Classical Model (1 
+Each) 
+Shared Pillar (1 Each) 
+Report & Slides (1 
+Page Each) 
+Est. Time 
+(with AI) 
+Difficulty 
+(with AI) 
+Core Skills Needed 
+Person 1 
+8-Qubit Angle VQC 
+(top 8 features) 
+Random Forest 
+Data Pipeline 
+(data_prep.py + frozen 
+splits + top-8 MI 
+ranking) 
+Page 1 (Problem, 
+Dataset & Guardrails) 
++ 1–2 slides 
+9.5–10.5 hrs 
+6.0/10 
+Python (pandas, 
+scikit-learn), leakage 
+prevention, basic RY/
+CNOT gates 
+Person 2 
+6-Qubit Dense Angle 
+VQC (all 11 features 
+via RY + RZ) 
+Parameter-Matched 
+MLP (PyTorch) 
+Repo QA & 
+Reproducibility 
+(README.md, 
+requirements.txt, 
+AI_USAGE_LOG.md, 
+fresh-env run) 
+Page 2 (Quantum 
+Encodings & Fair 
+Comparison Setup) + 
+1–2 slides 
+9.5–10.5 hrs 
+6.5/10 
+Python, PyTorch 
+basics, GitHub 
+hygiene, clean 
+documentation 
+Person 3 
+4-Qubit Amplitude 
+VQC (padded to 16, 
+L2 norm) 
+Tuned RBF-SVM 
+Evaluation & Plots 
+(evaluate.py + master 
+table & all figures) 
+Page 3 (Results, 
+Master Table & 
+Tradeoff Analysis) + 
+1–2 slides 
+10–11 hrs 
+6.5/10 
+Python, linear algebra 
+basics, matplotlib/
+seaborn plotting 
+Person 4 
+4-Qubit Data Re-
+uploading VQC (R = 2, 
+3, 4 blocks) 
+Logistic Regression 
+Final PDF & Deck 
+Polish (merges all 4 
+pages into final PDF + 
+unifies 5-min slides + 
+leads rehearsals) 
+Page 4 (Honest 
+Conclusions, 
+Limitations, AI Log & 
+Credits) + 1–2 slides 
+10–11 hrs 
+6.5/10 
+Python, PyTorch/
+PennyLane 
+debugging, scientific 
+editing & presentation 
+flow 
+4.​ 
+5.​ 2. Exactly 1 Classical Baseline 
+6.​ 3. Exactly 1 Shared Engineering or Delivery Pillar 
+7.​ 4. Exactly 1 Page of the 4-Page PDF Report + 1 to 2 Presentation Slides 
+Harder quantum circuits are intentionally paired with faster classical models and lighter infrastructure 
+tasks so no single teammate is overloaded. 
+Person 1 — Data Gatekeeper + 8-Qubit Angle VQC + Random Forest (Front-Loaded: 
+Heavy Tue, Lighter Fri/Sat) 
+Mission: Unblock the team early on Day 1 with 100% leak-free frozen splits, deliver the Bronze working 
+VQC milestone, and benchmark the widest shallow encoding against a strong tabular tree baseline. 
+Detailed Task Checklist: 
+1.​ 1. Shared Pillar — Frozen Leak-Free Data Pipeline (src/data_prep.py, Priority #1 on 
+Tuesday): 
+○​
+Download Data_for_UCI_named.csv (10,000 rows) from the UCI repository. 
+○​
+Drop stab (direct target leakage) and p1 (linearly dependent via p1 = -(p2 + p3 + p4)), 
+leaving 11 independent predictive features. 
+--- PAGE 6 ---
+○​
+Encode stabf ("stable" = 1, "unstable" = 0) and create a stratified 2,000-row 
+benchmark split (1,200 train / 300 val / 500 test, fixed seed 42). Also run a quick 
+sanity check verifying Random Forest behaves consistently on 2,000 vs. 10,000 rows. 
+○​
+Fit StandardScaler and MinMaxScaler(feature_range=(0, pi)) strictly on 
+X_train, then transform X_val and X_test. 
+○​
+Compute Mutual Information strictly on X_train, y_train to save the exact top 8 
+feature indices to JSON. 
+○​
+Push data/processed/data_splits.npz by Tuesday afternoon so Persons 2, 3, 
+and 4 can start immediately. 
+2.​ 2. Quantum Model — 8-Qubit Angle Encoding VQC (src/person1_models.py): 
+○​
+Encode the top 8 features 1-to-1 onto 8 qubits using qml.AngleEmbedding(..., 
+rotation="Y") + qml.StronglyEntanglingLayers (test L = 2 and L = 3 layers) 
+using the shared src/vqc_trainer.py. 
+○​
+Run across all 3 fixed seeds [42, 100, 2026], extract qml.specs() gate counts/
+depth, save circuit diagram, and export standardized CSV + .npy predictions. 
+3.​ 3. Classical Baseline — Random Forest (src/person1_models.py): 
+○​
+Tune n_estimators and max_depth on X_val, evaluate on X_test across all 3 
+seeds, and export standardized CSV + .npy predictions. 
+4.​ 4. Report & Slides: 
+○​
+Write Page 1 (Problem statement, UCI smart-grid dataset description, why stab and 
+p1 were dropped, and stratified split rationale) and prepare Slide 2 for the 
+presentation. 
+Person 2 — Repo QA & Reproducibility + 6-Qubit Dense Angle VQC + Parameter-
+Matched MLP (Steady Mid-to-Late Week) 
+Mission: Protect the Working Solution (20 pts) and Fair Comparison (20 pts) criteria through clean 
+repo reproducibility, a capacity-matched neural network baseline, and testing whether packing all 11 
+features onto 6 qubits beats dropping 3 features. 
+Detailed Task Checklist: 
+1.​ 1. Shared Pillar — GitHub Hygiene, Shared Trainer Setup & Reproducibility Audit: 
+○​
+Initialize the repo structure, .gitignore, pinned requirements.txt, and 
+AI_USAGE_LOG.md on Tuesday. 
+○​
+Co-author the shared src/vqc_trainer.py helper (handling PyTorch Adam + 
+BCEWithLogitsLoss, 3 seeds, qml.specs(), timing, and CSV export) so nobody 
+writes duplicate training loops. 
+○​
+Write README.md with exact reproduction commands, maintain notebooks/
+reproduce_all.ipynb, and run a fresh-environment end-to-end test on Friday 
+evening to guarantee judges can reproduce every number cleanly. 
+2.​ 2. Quantum Model — 6-Qubit Dense Angle Encoding VQC (src/person2_models.py): 
+○​
+Encode all 11 independent features onto just 6 qubits (zero feature dropping): apply 
+RY rotations for features 0–5 on qubits 0–5, and RZ rotations for features 6–10 on 
+qubits 0–4. 
+--- PAGE 7 ---
+○​
+Attach qml.StronglyEntanglingLayers (L = 2 and L = 3 layers), run via src/
+vqc_trainer.py across all 3 seeds, save circuit diagram, and export CSV + .npy 
+predictions. 
+3.​ 3. Classical Baseline — Parameter-Matched MLP (src/person2_models.py): 
+○​
+Build a small PyTorch MLP whose total trainable parameter count (weights + biases) 
+closely matches our VQCs (e.g., 11 inputs -> 3 or 4 hidden units -> 1 output gives 
+~40–53 parameters). 
+○​
+Train with the exact same Adam optimizer, BCE loss, and 3 seeds so judges see a 
+strict capacity-matched comparison alongside unconstrained baselines. 
+4.​ 4. Report & Slides: 
+○​
+Write Page 2 (Quantum encoding designs, circuit diagram overview, and Fair 
+Comparison protocol including the Parameter-Matched MLP) and prepare Slide 3 for 
+the presentation. 
+Person 3 — Evaluation & Visualizations + 4-Qubit Amplitude VQC + Tuned RBF-SVM 
+(Balanced Modeling + Plotting) 
+Mission: Test the minimum-qubit amplitude encoding strategy (uncovering its hidden state-
+preparation gate depth) and build the unified evaluation script that generates every table and chart for 
+the report and slides. 
+Detailed Task Checklist: 
+1.​ 1. Shared Pillar — Unified Evaluation Harness & Publication Figures (src/evaluate.py -> 
+figures/): 
+○​
+Build src/evaluate.py early (Days 1–2 using dummy CSVs matching the Shared 
+Output Contract) so all final tables and figures regenerate in one command once 
+experiments freeze on Thursday. 
+○​
+Generate 4 crisp, high-resolution figures: 
+■​
+Figure 1 (Hero Plot): Test Macro F1 vs. Circuit Depth (or 2-Qubit Gate Count), 
+colored by encoding and sized by qubit count (4, 6, 8 qubits), with horizontal 
+reference lines for Parameter-Matched MLP and RBF-SVM. 
+■​
+Figure 2: Grouped bar chart of Macro F1 and ROC-AUC (with error bars 
+across 3 seeds) for all 4 Quantum Models vs. all 4 Classical Baselines. 
+■​
+Figure 3: Wall-Clock Training Time & Convergence Comparison across qubit 
+widths (4 vs. 6 vs. 8 qubits). 
+■​
+Figure 4: Overlaid ROC Curves (Best Quantum Model vs. Parameter-Matched 
+MLP vs. RBF-SVM) + compact Confusion Matrices. 
+2.​ 2. Quantum Model — 4-Qubit Amplitude Encoding VQC (src/person3_models.py): 
+○​
+Encode all 11 standardized features into 4 qubits using 
+qml.AmplitudeEmbedding(features=x, wires=range(4), 
+pad_with=0.0, normalize=True) (zero-padded to 16 = 2^4 amplitudes). 
+○​
+Pair with qml.StronglyEntanglingLayers (L = 2, 3, and 4 layers), run via src/
+vqc_trainer.py across all 3 seeds, and measure the decomposed elementary 2-
+qubit gate count via qml.specs() to document Amplitude Encoding's state-
+preparation depth cost. 
+○​
+Save circuit diagram and export CSV + .npy predictions. 
+--- PAGE 8 ---
+3.​ 3. Classical Baseline — Tuned RBF-SVM (src/person3_models.py): 
+○​
+Grid-search C and gamma strictly on X_val, evaluate across all 3 seeds on X_test, 
+and export standardized CSV + .npy predictions. 
+4.​ 4. Report & Slides: 
+○​
+Write Page 3 (Master Results Table, Figures 1–4 commentary, and width-vs-depth 
+tradeoff analysis) and prepare Slide 5 for the presentation. 
+Person 4 — Final Document/Deck Polish + 4-Qubit Data Re-uploading VQC + 
+Logistic Regression (Hardest Circuit, Lightest Baseline) 
+Mission: Implement the most expressive compact quantum architecture (Data Re-uploading on 4 
+qubits), pair it with the fastest linear baseline, and unify everyone's 1-page drafts and slides into a 
+cohesive, polished submission package. 
+Detailed Task Checklist: 
+1.​ 1. Quantum Model — 4-Qubit Data Re-uploading VQC (src/person4_models.py): 
+○​
+Build a 4-qubit Data Re-uploading circuit that repeatedly interleaves feature-encoding 
+rotations (packing all 11 features into 4 qubits x 3 Euler/rotation slots = 12 slots per 
+block, 1 zero-padded) with trainable rotation + CNOT entangling layers. 
+○​
+Run a Gold-Tier Depth Ablation across R = 2, 3, and 4 re-uploading blocks via src/
+vqc_trainer.py across all 3 seeds to quantify how repeated data encoding boosts 
+non-linear expressivity without adding qubits. 
+○​
+Extract qml.specs() metrics, save circuit diagram, and export standardized CSV 
++ .npy predictions. 
+2.​ 2. Classical Baseline — Logistic Regression (src/person4_models.py): 
+○​
+Tune regularization C strictly on X_val, evaluate across all 3 seeds on X_test, and 
+export standardized CSV + .npy predictions (~30 minutes with AI). 
+3.​ 3. Shared Pillar — Final 4-Page PDF Report Assembly, 5-Minute Slide Deck & Rehearsal 
+Lead: 
+○​
+Set up the shared report template (strictly budgeted to 1 page per person = 4 pages 
+max) and shared 7-slide presentation template on Day 2. 
+○​
+Merge Pages 1–3 from Persons 1–3 with Page 4 on Friday, unify visual style/tone, 
+verify the PDF is strictly 4 pages maximum, and verify all compliance boxes (dataset 
+URL, code credits, AI usage log, team contributions). 
+○​
+Assemble the final 7-slide deck on Saturday, run 3 timed 5-minute full-team 
+rehearsals on Sunday, and lead the Q&A practice drill. 
+4.​ 4. Report & Slides: 
+○​
+Write Page 4 (Honest conclusions explaining where quantum works, where it 
+struggles, and why; limitations/NISQ context; mandatory Compliance Boxes: Dataset 
+& Code Sources, AI Tools Used, and Who Did What) and prepare Slides 1, 4, and 7. 
+(Optional Bonus Rule: Only add a 6-qubit Quantum Kernel SVM small-data sweep if two teammates finish 
+early on Wednesday evening and choose to split it. The core 4-quantum vs. 4-classical encoding 
+showdown + depth ablations already fully satisfies Gold-tier requirements.) 
+--- PAGE 9 ---
+4. Complete Experimental Matrix (All Models at a Glance) 
+Model Name 
+Type 
+Owner 
+Qubits 
+Features Used 
+Feature Scaling 
+Approx. Trainable Params 
+Key Metric Focus 
+Logistic Regression 
+ 
+Classical
+ 
+0 
+11 
+ 
+StandardScaler
+12 
+Linear baseline 
+RBF-SVM (Tuned) 
+ 
+Classical
+ 
+0 
+11 
+ 
+StandardScaler
+Support vectors 
+Non-linear kernel benchmark 
+Random Forest 
+ 
+Classical
+ 
+0 
+11 
+ 
+None / Standard
+Tree nodes 
+Practical tabular benchmark 
+Parameter-Matched MLP 
+ 
+Classical
+ 
+0 
+11 
+ 
+StandardScaler
+~36–55 (matched to VQC) 
+Fair capacity-matched benchmark 
+Angle Encoding VQC 
+ 
+Quantum
+ 
+8 
+Top 8 (MI) 
+ 
+[0, pi]
+48 (8q x 2L x 3) 
+Wide, shallow 1-to-1 encoding 
+Dense Angle VQC 
+ 
+Quantum
+ 
+6 
+All 11 
+ 
+[0, pi]
+36–54 (6q x 2–3L x 3) 
+All features, fewer qubits 
+Amplitude Encoding VQC 
+ 
+Quantum
+ 
+4 
+All 11 (padded to 16) 
+ 
+Standard + L2 norm
+36–48 (4q x 3–4L x 3) 
+Minimum width, deep state prep 
+Data Re-uploading VQC 
+ 
+Quantum
+ 
+4 
+All 11 (re-uploaded) 
+ 
+[0, pi]
+36–48 (4q x 3–4 blocks) 
+High Fourier expressivity on 4q 
+Bonus: 6-Qubit QSVM 
+ 
+Quantum
+ 
+6 
+All 11 
+ 
+[0, pi]
+Kernel matrix + C 
+Small-data regime (N=100..500) (if 
+ahead of schedule Wed night) 
+ 
+Every single quantum circuit strictly stays between 4 and 8 qubits — safely under the 10-qubit maximum. 
+5. Day-by-Day Execution Schedule (Tue Nov 24 – Mon Nov 30) 
+ 
+Day & Date 
+Primary Goal 
+Person 1 (Data + 8q Angle 
++ RF) 
+Person 2 (Repo/QA + 6q 
+Dense + MLP) 
+Person 3 (Eval/Plots + 4q 
+Amp + SVM) 
+Person 4 (Polish + 4q Re-
+up + LogReg) 
+Sync / Handoff 
+Checkpoint 
+Tue Nov 24 
+Setup + Bronze 
+Milestone 
+Priority: Build & push 
+data_prep.py + 
+data_splits.npz; run 
+Random Forest; start 8q 
+Angle VQC 
+Create GitHub repo, 
+requirements.txt, 
+AI_USAGE_LOG.md; 
+build shared 
+vqc_trainer.py 
+Build skeleton 
+evaluate.py on 
+dummy CSVs; run Tuned 
+RBF-SVM once splits 
+drop 
+Run Logistic Regression 
+once splits drop; 
+prototype 4q Data Re-
+uploading block; create 
+report/slide templates 
+3:00 PM: 
+data_splits.npz 
+& vqc_trainer.py 
+pushed. 10:00 PM: 
+Bronze working VQC 
++ classical baselines 
+running. 
+Wed Nov 25 
+Silver Milestone + 
+Core Runs 
+Tune & run 8q Angle VQC 
+(L=2, 3) across 3 seeds; 
+export CSV + circuit 
+diagram 
+Tune & run Parameter-
+Matched MLP + 6q 
+Dense Angle VQC (L=2, 
+3) across 3 seeds 
+Tune & run 4q Amplitude 
+VQC (L=2, 3, 4) across 3 
+seeds; verify 
+qml.specs() gate 
+depth 
+Tune & run 4q Data Re-
+uploading VQC (R=2, 3, 4) 
+across 3 seeds; log 
+convergence 
+9:00 PM: All 4 
+classical models + at 
+least 2–3 quantum 
+models have 3-seed 
+CSVs pushed. 
+--- PAGE 10 ---
+Day & Date 
+Primary Goal 
+Person 1 (Data + 8q Angle 
++ RF) 
+Person 2 (Repo/QA + 6q 
+Dense + MLP) 
+Person 3 (Eval/Plots + 4q 
+Amp + SVM) 
+Person 4 (Polish + 4q Re-
+up + LogReg) 
+Sync / Handoff 
+Checkpoint 
+Thu Nov 26 
+Gold Freeze + First 
+Drafts 
+Finish any remaining 8q 
+runs; draft Page 1 of 
+report; update AI log 
+Finish any remaining 6q/
+MLP runs; draft Page 2 
+of report; check leakage 
+across branches 
+8:00 PM FREEZE: Run 
+evaluate.py on all 
+final CSVs to generate 
+Figures 1–4; draft Page 3 
+Finish 4q Re-uploading 
+ablations; draft Page 4 
+(conclusions, AI log, 
+credits, contributions) 
+8:00 PM HARD CODE 
+FREEZE on 
+experiments. All final 
+CSVs merged to 
+main. 
+Fri Nov 27 
+Report Polish & 
+Reproducibility 
+Audit 
+Review full PDF for data 
+accuracy; polish Slide 2 
+Write README.md, 
+finalize 
+reproduce_all.ipyn
+b, and run fresh-env full 
+reproduction test; polish 
+Slide 3 
+Refine figure readability/
+labels if needed; polish 
+Slide 5 
+Merge Pages 1–4 into 
+final max 4-page PDF; 
+tighten formatting & 
+verify compliance boxes 
+9:00 PM: Complete 4-
+page PDF + verified 
+reproducible GitHub 
+repo ready. 
+Sat Nov 28 
+Slides & 
+Submission (Due 
+23:59) 
+Proofread final PDF & 
+practice Slide 2 
+Final GitHub push + 
+verify submission link/
+README; practice Slide 3 
+Verify all numbers on 
+slides match master 
+table; practice Slide 5 
+Unify final 7-slide deck 
+(4:45 target); submit 
+Code, 4-Page PDF & 
+Slides by 20:00 Cairo 
+8:00 PM Cairo: All 3 
+deliverables 
+submitted (4-hour 
+safety buffer before 
+23:59). 
+Sun Nov 29 
+Rehearsal & Q&A 
+Drill 
+Practice speaking slot + 
+prep Q&A on data 
+guardrails & 8q Angle 
+Practice speaking slot + 
+prep Q&A on Dense 
+Angle & Parameter-
+Matched MLP 
+Practice speaking slot + 
+prep Q&A on Amplitude 
+gate depth & plots 
+Time 3 full-team 5-min 
+run-throughs & run rapid-
+fire 8-question Q&A drill 
+Every member speaks 
+cleanly within 5:00 
+total and can explain 
+all 4 encodings. 
+Mon Nov 30 
+AUC Closing Event 
+Present & Q&A at AUC 
+New Cairo Campus 
+Present & Q&A at AUC 
+New Cairo Campus 
+Present & Q&A at AUC 
+New Cairo Campus 
+Present & Q&A at AUC 
+New Cairo Campus 
+Deliver crisp 5-minute 
+talk + confident 3-
+minute full-team Q&A! 
+6. Blueprint for the 4-Page PDF Report & 5-Minute Presentation 
+Exact 4-Page PDF Report Allocation (Never Exceed 4 Pages) 
+●​
+Page 1 (Owner: Person 1) — Problem, Dataset & Scientific Setup: 
+○​
+Title, team names, and 3-sentence Executive Summary of your honest conclusion. 
+○​
+Research Question (Width vs. Depth under a 10-qubit budget). 
+○​
+Dataset description (UCI Electrical Grid Stability, 10,000 rows -> stratified 2,000-row 
+benchmark) + explicit explanation of dropping stab (leakage) and p1 (physical 
+power-balance collinearity). 
+●​
+Page 2 (Owner: Person 2) — Quantum Model Design & Fair Comparison Protocol: 
+○​
+Concise breakdown of all 4 quantum encodings (8-qubit Angle, 6-qubit Dense Angle, 
+4-qubit Amplitude, 4-qubit Data Re-uploading) with a compact circuit diagram figure. 
+--- PAGE 11 ---
+○​
+Fair Comparison protocol: identical frozen splits, strictly training-fit scalers, 3 fixed 
+seeds, Macro F1 + ROC-AUC for 63.8/36.2 imbalance, and Parameter-Matched MLP 
+justification. 
+●​
+Page 3 (Owner: Person 3) — Experimental Results & Gold-Tier Ablations: 
+○​
+Master Results Table (all 8 models: Qubits, Params, Depth, 2-Qubit Gates, Runtime, 
+Accuracy, Macro F1, ROC-AUC). 
+○​
+Figure 1 (F1 vs. Circuit Depth / Gate Count Tradeoff) and Figure 2 (Quantum vs. 
+Classical Bar Chart with error bars). 
+○​
+Depth / Re-uploading ablation analysis (and optional small-data learning curve). 
+●​
+Page 4 (Owner: Person 4 + Final Assembly) — Honest Conclusions, Compliance & 
+Attribution: 
+○​
+Where Quantum Works, Where It Struggles, and Why: Honest comparison against 
+both the Parameter-Matched MLP and tuned RBF-SVM/Random Forest, highlighting 
+simulator scaling, state-prep gate depth in Amplitude Encoding, and expressivity 
+gains in Data Re-uploading. 
+○​
+Limitations & Future Work: Ideal statevector simulation vs. NISQ hardware noise, 
+dataset subsampling tradeoffs. 
+○​
+Mandatory Compliance Boxes: (1) Dataset & Code Sources Credited, (2) How AI 
+Tools Were Used (specific, transparent bullets), and (3) Team Contributions ("Who Did 
+What"). 
+5-Minute Slide Deck Blueprint (7 Slides Total — 4:45 Target Runtime) 
+1.​ Slide 1 (0:20 — Person 4): Title, Team, & The Question: "Under 10 qubits, how should you 
+encode real-world smart-grid data?" 
+2.​ Slide 2 (0:50 — Person 1): Dataset, Leakage Guardrails & 8-Qubit Angle Encoding: 4-node grid, 
+dropping stab and p1, stratified splits, and wide 1-to-1 encoding. 
+3.​ Slide 3 (0:55 — Person 2): 6-Qubit Dense Angle Encoding & Fair Comparison Rigor: Packing 
+all 11 features onto 6 qubits + why we built a Parameter-Matched MLP. 
+4.​ Slide 4 (0:50 — Person 3): 4-Qubit Amplitude Encoding: Compressing to 4 qubits and 
+exposing the hidden state-preparation gate depth. 
+5.​ Slide 5 (0:45 — Person 4): 4-Qubit Data Re-uploading: Boosting Fourier expressivity across R 
+= 2, 3, 4 layers without adding qubits. 
+6.​ Slide 6 (0:40 — Person 3 or Person 1): Master Benchmark Results & Depth/Runtime Tradeoff: 
+Clean side-by-side Macro F1, ROC-AUC, and gate-depth tradeoff plot. 
+7.​ Slide 7 (0:25 — Person 2 or Person 4): Honest Takeaway: When quantum encoding choices 
+matter, why classical tabular models remain strong today, and what we learned. 
+Top 8 Judge Q&A Questions (Every Teammate Must Be Ready to Answer) 
+1.​ Why did you drop stab and p1 from the UCI Electrical Grid Stability dataset? 
+2.​ Why didn't you just use all 10 qubits allowed by the rules? 
+3.​ What is the real tradeoff between 4-qubit Amplitude Encoding and 8-qubit Angle Encoding? 
+4.​ Why did you include a Parameter-Matched MLP alongside Random Forest and RBF-SVM? 
+5.​ How did you prevent data leakage when scaling features to [0, pi] and selecting the top 8 
+features? 
+--- PAGE 12 ---
+6.​ Why did you focus on Macro F1 and ROC-AUC instead of only reporting Accuracy? 
+7.​ Did your quantum model beat the classical model? If not, why is this result still valuable? 
+8.​ How specifically did your team use AI tools, and how did you verify the generated code? 
+7. Smart AI Governance & Final Pre-Submission Checklist 
+How to Use AI Tools Effectively (and Safely) 
+●​
+Great uses for AI: Generating boilerplate PyTorch/PennyLane training loops, writing 
+matplotlib chart formatting code, debugging Python shape/type errors, tightening draft 
+paragraphs to fit the 4-page PDF limit, and generating mock Q&A questions. 
+●​
+Never trust AI blindly on: Preprocessing order (AI often scales before splitting — causes 
+leakage), PennyLane/Qiskit version APIs (always verify imports run cleanly), circuit gate-depth 
+claims (always measure directly with qml.specs()), or fabricated statistics. 
+●​
+Keep AI_USAGE_LOG.md updated daily: Every teammate logs 1–2 lines whenever they use 
+an AI tool (tool name, task, and how the output was verified). 
+Final Pre-Submission Verification Checklist (Complete by Saturday 20:00 Cairo) 
+●​
+Every quantum circuit strictly uses 10 qubits or fewer (4, 6, and 8 qubits clearly verified). 
+●​
+stab and p1 are dropped in src/data_prep.py and documented in the report. 
+●​
+All classical and quantum models evaluated on the exact same frozen splits with fixed seeds. 
+●​
+Full repo tested from scratch in a clean Python environment with a clear README.md. 
+●​
+PDF report is 4 pages maximum (verify page count after export!) and explicitly states dataset 
+source, reused code credits, AI tool usage, and each member's contributions. 
+●​
+Presentation slides exported (PDF + PPTX/Google Slides backup) and timed cleanly under 5 
+minutes. 
+●​
+All 3 items (Code link/notebook, 4-page PDF report, Slides) submitted before Saturday, 
+November 28 at 23:59 Cairo time. 
+ 
