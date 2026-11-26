@@ -1,3 +1,0 @@
-model_name,model_type,encoding,qubits,num_features,layers,trainable_params,circuit_depth,two_qubit_gates,train_time_sec,seed,val_f1,test_acc,test_f1,test_roc_auc
-smoke_angle_L2,quantum,angle,4,4,2,26,13,8,0.766,42,0.454545,,,
-smoke_angle_L2_final,quantum,angle,4,4,2,26,13,8,6.221,42,0.72115,0.4,0.375,0.48
