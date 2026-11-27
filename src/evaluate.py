@@ -395,6 +395,12 @@ def run_serial_timing_benchmarks() -> None:
     timing_df.to_csv(RESULTS_DIR / "serial_timing_benchmarks.csv", index=False)
     print(f"\nTiming benchmarks saved to {RESULTS_DIR}/serial_timing_benchmarks.csv")
 
+    # Remove timing rows from metrics.csv (they contaminate the 60-row contract)
+    metrics_df = pd.read_csv(RESULTS_DIR / "metrics.csv")
+    metrics_df = metrics_df[~metrics_df["model_name"].str.startswith("timing_")]
+    metrics_df.to_csv(RESULTS_DIR / "metrics.csv", index=False)
+    print(f"Cleaned metrics.csv: {len(metrics_df)} rows (timing rows removed)")
+
 
 def main():
     print("Phase 4 Evaluation: Generating master table and figures...")
