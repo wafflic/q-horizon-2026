@@ -322,36 +322,52 @@ def run_serial_timing_benchmarks() -> None:
 
     # Quantum benchmarks (serial) - one representative config per family
     print("\nQuantum configs (serial, 1 seed each for speed):")
+    import json
+    top8 = json.load(open("data/processed/top8_features.json"))["top8_indices"]
+
+    def amp(name):
+        return d[f"X_{name}_amp"]
+
+    # angle trains on the MI top-8 columns (matches scripts/run_person1.py)
+    angle_data = (amp("train")[:, top8], amp("val")[:, top8], amp("test")[:, top8])
+    full_amp = (amp("train"), amp("val"), amp("test"))
+
+    def angle_build(x, w):
+        qml.AngleEmbedding(features=x, wires=range(8), rotation="Y")
+        qml.StronglyEntanglingLayers(weights=w["weights"], wires=range(8))
+
+    from vqc_trainer import _feat
+
+    def dense_build(x, w):
+        for q in range(6):
+            qml.RY(_feat(x, q), wires=q)
+        for k in range(5):
+            qml.RZ(_feat(x, 6 + k), wires=k)
+        qml.StronglyEntanglingLayers(weights=w["weights"], wires=range(6))
+
+    def amp_build(x, w):
+        qml.AmplitudeEmbedding(x, wires=range(4), pad_with=0.0, normalize=True)
+        qml.StronglyEntanglingLayers(weights=w["weights"], wires=range(4))
+
+    def reup_build(x, w):
+        for q in range(4):
+            qml.RY(_feat(x, q), wires=q)
+        for k in range(4):
+            qml.RZ(_feat(x, 4 + k), wires=k)
+        for k in range(3):
+            qml.RX(_feat(x, 8 + k), wires=k)
+        qml.StronglyEntanglingLayers(weights=w["weights"], wires=range(4))
+
     quantum_configs = [
-        ("angle_L2", 8, "X_train_amp", 8, {"weights": (2, 8, 3)}, lambda x, w: (
-            qml.AngleEmbedding(x, wires=range(8), rotation="Y"),
-            qml.StronglyEntanglingLayers(w["weights"], wires=range(8))
-        )),
-        ("dense_L2", 6, "X_train_amp", 11, {"weights": (2, 6, 3)}, lambda x, w: (
-            [qml.RY(x[q], wires=q) for q in range(6)],
-            [qml.RZ(x[6+k], wires=k) for k in range(5)],
-            qml.StronglyEntanglingLayers(w["weights"], wires=range(6))
-        )),
-        ("amp_L2", 4, "X_train_amp", 11, {"weights": (2, 4, 3)}, lambda x, w: (
-            qml.AmplitudeEmbedding(x, wires=range(4), pad_with=0.0, normalize=True),
-            qml.StronglyEntanglingLayers(w["weights"], wires=range(4))
-        )),
-        ("reup_R2", 4, "X_train_amp", 11, {"weights": (2, 4, 3)}, lambda x, w: (
-            [qml.RY(x[q], wires=q) for q in range(4)],
-            [qml.RZ(x[4+k], wires=k) for k in range(4)],
-            [qml.RX(x[8+k], wires=k) for k in range(3)],
-            qml.StronglyEntanglingLayers(w["weights"], wires=range(4))
-        )),
+        ("angle_L2", 8, 8, {"weights": (2, 8, 3)}, angle_data, angle_build),
+        ("dense_L2", 6, 11, {"weights": (2, 6, 3)}, full_amp, dense_build),
+        ("amp_L2", 4, 11, {"weights": (2, 4, 3)}, full_amp, amp_build),
+        ("reup_R2", 4, 11, {"weights": (2, 4, 3)}, full_amp, reup_build),
     ]
 
-    for name, n_qubits, x_key, n_feats, weight_shapes, build_fn in quantum_configs:
-        Xtr = d[f"X_train_{x_key}"]
-        Xva = d[f"X_val_{x_key}"]
-        Xte = d[f"X_test_{x_key}"]
-
-        def build_circuit(x, weights):
-            build_fn(x, weights)
-            return qml.expval(qml.PauliZ(0))
+    for name, n_qubits, n_feats, weight_shapes, (Xtr, Xva, Xte), build_fn in quantum_configs:
+        # build_fn already applies operations; qnode will add the final expval
+        build_circuit = build_fn
 
         trainer = VQCTrainer(
             n_qubits=n_qubits,
@@ -368,8 +384,8 @@ def run_serial_timing_benchmarks() -> None:
         torch.manual_seed(42)
         np.random.seed(42)
         t0 = time.perf_counter()
-        trainer.run_seed(42, d[f"X_train_{x_key}"], d["y_train"], d[f"X_val_{x_key}"], d["y_val"],
-                         d[f"X_test_{x_key}"], d["y_test"], final=False, max_epochs=5)
+        trainer.run_seed(42, Xtr, d["y_train"], Xva, d["y_val"],
+                         Xte, d["y_test"], final=False, max_epochs=5)
         elapsed = time.perf_counter() - t0
         results.append((f"quantum_{name}", elapsed, 0))
         print(f"  quantum_{name}: {elapsed:.2f} s (5 epochs, seed 42)")
