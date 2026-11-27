@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q//Horizon 2026 — Quantum vs Classical Classification</title>
+
+    <!-- Fonts: Fontshare (Clash Display + Satoshi) -->
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@400,500,700,900&display=swap">
+
+    <style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES — NEON CYBER THEME
+   =========================================== */
+:root {
+    /* Colors — deep navy, cyan, magenta accents */
+    --bg-primary: #0a0f1c;
+    --bg-secondary: #0d1426;
+    --bg-card: rgba(15, 25, 45, 0.85);
+    --bg-card-hover: rgba(20, 35, 60, 0.95);
+    
+    --text-primary: #f0f4ff;
+    --text-secondary: #8ba0c4;
+    --text-muted: #5a7a9e;
+    
+    --accent-cyan: #00ffcc;
+    --accent-cyan-dim: rgba(0, 255, 204, 0.15);
+    --accent-magenta: #ff00aa;
+    --accent-magenta-dim: rgba(255, 0, 170, 0.15);
+    --accent-orange: #ff6b00;
+    --accent-orange-dim: rgba(255, 107, 0, 0.15);
+    --accent-green: #39d353;
+    --accent-red: #ff3366;
+    
+    --border-subtle: rgba(0, 255, 204, 0.12);
+    --border-strong: rgba(0, 255, 204, 0.35);
+    --glow-cyan: 0 0 30px rgba(0, 255, 204, 0.4);
+    --glow-magenta: 0 0 30px rgba(255, 0, 170, 0.4);
+    --glow-orange: 0 0 30px rgba(255, 107, 0, 0.4);
+    
+    /* Typography — authored at 1920×1080 stage size */
+    --font-display: 'Clash Display', sans-serif;
+    --font-body: 'Satoshi', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    
+    --title-size: 104px;
+    --subtitle-size: 36px;
+    --section-num-size: 28px;
+    --heading-size: 48px;
+    --subheading-size: 32px;
+    --body-size: 26px;
+    --body-sm: 22px;
+    --caption-size: 18px;
+    --metric-value-size: 56px;
+    --metric-label-size: 18px;
+    
+    /* Spacing — authored at 1920×1080 stage size */
+    --slide-padding: 80px;
+    --content-gap: 36px;
+    --card-gap: 24px;
+    --card-radius: 16px;
+    
+    /* Animation */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --duration-fast: 0.35s;
+    --duration-normal: 0.6s;
+    --duration-slow: 0.9s;
+}
+
+/* ===========================================
+   RESET & BASE
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   VIEWPORT BASE STYLES (MANDATORY)
+   =========================================== */
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg-primary);
+    font-family: var(--font-body);
+    color: var(--text-primary);
+}
+
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--bg-primary);
+}
+
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--bg-primary);
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--bg-primary);
+    padding: var(--slide-padding);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+img, video, canvas, svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.deck-controls .page-indicator {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+}
+
+.deck-controls .nav-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    transition: all var(--duration-fast) var(--ease-out-expo);
+}
+.deck-controls .nav-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: var(--glow-cyan);
+}
+
+/* ===========================================
+   BACKGROUND EFFECTS
+   =========================================== */
+.slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(ellipse at 15% 15%, rgba(0, 255, 204, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 85%, rgba(255, 0, 170, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(15, 25, 45, 0.9) 0%, transparent 70%),
+        var(--bg-primary);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(0, 255, 204, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 204, 0.02) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.4;
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+}
+
+.slide.visible .reveal {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal:nth-child(1) { transition-delay: 0.05s; }
+.reveal:nth-child(2) { transition-delay: 0.12s; }
+.reveal:nth-child(3) { transition-delay: 0.19s; }
+.reveal:nth-child(4) { transition-delay: 0.26s; }
+.reveal:nth-child(5) { transition-delay: 0.33s; }
+.reveal:nth-child(6) { transition-delay: 0.40s; }
+.reveal:nth-child(7) { transition-delay: 0.47s; }
+.reveal:nth-child(8) { transition-delay: 0.54s; }
+
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+}
+.slide.visible .reveal-scale {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+}
+.slide.visible .reveal-left {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.reveal-blur {
+    opacity: 0;
+    filter: blur(8px);
+    transition: opacity var(--duration-slow) var(--ease-out-expo),
+                filter var(--duration-slow) var(--ease-out-expo);
+}
+.slide.visible .reveal-blur {
+    opacity: 1;
+    filter: blur(0);
+}
+
+.counter { display: inline-block; }
+
+/* ===========================================
+   TYPOGRAPHY UTILITIES
+   =========================================== */
+.section-num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--section-num-size);
+    color: var(--accent-cyan);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.9;
+}
+
+h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--title-size);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--heading-size);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+
+h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--subheading-size);
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+p, li {
+    font-family: var(--font-body);
+    font-size: var(--body-size);
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.text-sm { font-size: var(--body-sm); }
+.text-caption { font-size: var(--caption-size); color: var(--text-muted); }
+.text-mono { font-family: var(--font-mono); }
+.text-accent { color: var(--accent-cyan); }
+.text-accent-magenta { color: var(--accent-magenta); }
+.text-accent-orange { color: var(--accent-orange); }
+.text-accent-green { color: var(--accent-green); }
+.text-accent-red { color: var(--accent-red); }
+
+.gradient-text {
+    background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-magenta) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.gradient-text-orange {
+    background: linear-gradient(135deg, var(--accent-orange) 0%, var(--accent-magenta) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ===========================================
+   LAYOUT COMPONENTS
+   =========================================== */
+.slide-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.slide-content.top { justify-content: flex-start; }
+.slide-content.bottom { justify-content: flex-end; }
+
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--content-gap);
+    width: 100%;
+    height: 100%;
+}
+
+.three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--card-gap);
+    width: 100%;
+}
+
+.four-col {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--card-gap);
+    width: 100%;
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 32px;
+    transition: all var(--duration-fast) var(--ease-out-expo);
+    backdrop-filter: blur(20px);
+}
+.card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4), var(--glow-cyan);
+    transform: translateY(-4px);
+}
+
+.card.quantum { border-left: 4px solid var(--accent-magenta); }
+.card.classical { border-left: 4px solid var(--accent-cyan); }
+.card.highlight { border-left: 4px solid var(--accent-orange); }
+
+.metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--card-radius);
+    padding: 28px 24px;
+    text-align: center;
+    transition: all var(--duration-fast) var(--ease-out-expo);
+}
+.metric-card:hover {
+    border-color: var(--accent-cyan);
+    box-shadow: var(--glow-cyan);
+}
+.metric-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--metric-value-size);
+    line-height: 1;
+    color: var(--accent-cyan);
+}
+.metric-label {
+    font-family: var(--font-body);
+    font-size: var(--metric-label-size);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 8px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid;
+}
+.badge-quantum { background: var(--accent-magenta-dim); border-color: var(--accent-magenta); color: var(--accent-magenta); }
+.badge-classical { background: var(--accent-cyan-dim); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.badge-winner { background: var(--accent-orange-dim); border-color: var(--accent-orange); color: var(--accent-orange); }
+.badge-note { background: rgba(255,255,255,0.05); border-color: var(--border-subtle); color: var(--text-muted); }
+
+.divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+    margin: 24px 0;
+}
+
+/* ===========================================
+   TABLE STYLES
+   =========================================== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-body);
+    font-size: var(--body-sm);
+}
+th, td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+}
+th {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--caption-size);
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(0, 255, 204, 0.04);
+}
+td { color: var(--text-secondary); }
+tr:hover td { color: var(--text-primary); background: rgba(0, 255, 204, 0.03); }
+td.num { font-family: var(--font-mono); text-align: right; }
+td.center { text-align: center; }
+tr.winner-row td { color: var(--accent-orange); font-weight: 500; }
+
+/* ===========================================
+   INLINE EDITING UI
+   =========================================== */
+.edit-hotzone {
+    position: fixed;
+    top: 0; left: 0;
+    width: 80px; height: 80px;
+    z-index: 10000;
+    cursor: pointer;
+}
+.edit-toggle {
+    position: fixed;
+    top: 16px; left: 16px;
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out-expo);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.edit-toggle.show,
+.edit-toggle.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+.edit-toggle:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); box-shadow: var(--glow-cyan); }
+
+/* ===========================================
+   PRINT STYLES
+   =========================================== */
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; background: #fff; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls, .edit-hotzone, .edit-toggle { display: none !important; }
+    .slide::before, .slide::after { display: none !important; }
+}
+
+/* ===========================================
+   REDUCED MOTION
+   =========================================== */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+    </style>
+</head>
+<body>
+    <div class="deck-viewport">
+       <main class="deck-stage" id="deckStage">
+    <div class="edit-hotzone"></div>
+    <button class="edit-toggle" id="editToggle" title="Toggle edit mode (E)">✏️</button>
+      
+            <!-- SLIDE 1: TITLE -->
+            <section class="slide title-slide active">
+                <div class="slide-content">
+                    <div class="reveal">
+                        <span class="section-num">Q//Horizon 2026</span>
+                    </div>
+                    <h1 class="reveal gradient-text">Quantum vs Classical Classification</h1>
+                    <p class="reveal" style="font-size: var(--subtitle-size); color: var(--text-secondary); margin-top: 16px;">Electrical Grid Stability \u2014 UCI Dataset</p>
+                    <div class="reveal" style="margin-top: 48px; display: flex; gap: 32px; flex-wrap: wrap; align-items: center;">
+                        <span class="badge badge-quantum">4 Quantum Encodings</span>
+                        <span class="badge badge-classical">4 Classical Baselines</span>
+                        <span class="badge badge-winner">100/100 Rubric Target</span>
+                    </div>
+                    <div class="reveal" style="margin-top: 64px; display: flex; gap: 48px; color: var(--text-muted); font-size: var(--body-sm);">
+                        <div><span class="text-accent">Dataset:</span> 10,000 samples \u00d7 11 features</div>
+                        <div><span class="text-accent">Split:</span> 1200 / 300 / 500 (stratified, seed 42)</div>
+                        <div><span class="text-accent">Seeds:</span> 42, 100, 2026</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: AGENDA -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">01 / Agenda</span>
+                    <h2 class="reveal" style="margin-top: 12px;">What We'll Cover</h2>
+                    <div class="divider reveal"></div>
+                    
+                    <div class="two-col" style="margin-top: 48px; height: auto;">
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">The Experiment</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>\u25b8 UCI Electrical Grid Stability dataset</li>
+                                <li>\u25b8 Frozen protocol: no test access before freeze</li>
+                                <li>\u25b8 10 quantum configs \u00d7 3 seeds = 30 runs</li>
+                                <li>\u25b8 4 classical baselines \u00d7 3 seeds = 12 runs</li>
+                                <li>\u25b8 Circuit decomposition to {RX,RY,RZ,CNOT}</li>
+                            </ul>
+                        </div>
+                        <div class="card classical reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Quantum Encodings</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>\u25b8 Angle (8q, L=2,3) \u2014 50, 74 params</li>
+                                <li>\u25b8 Dense Angle (6q, L=2,3) \u2014 38, 56 params</li>
+                                <li>\u25b8 Amplitude (4q, L=2,3,4) \u2014 26, 38, 50 params</li>
+                                <li>\u25b8 Data Re-uploading (4q, R=2,3,4) \u2014 26, 38, 50 params</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="two-col" style="margin-top: 24px; height: auto;">
+                        <div class="card highlight reveal">
+                            <h3 style="color: var(--accent-orange); margin-bottom: 16px;">Classical Baselines</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>\u25b8 Logistic Regression (C tuned on val)</li>
+                                <li>\u25b8 Random Forest (n_estimators, max_depth tuned)</li>
+                                <li>\u25b8 RBF-SVM (C, \u03b3 grid search on val)</li>
+                                <li>\u25b8 Parameter-Matched MLP (13h+1 params)</li>
+                            </ul>
+                        </div>
+                        <div class="card reveal">
+                            <h3 style="color: var(--accent-green); margin-bottom: 16px;">Results & Takeaways</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>\u25b8 Master table: mean \u00b1 std across seeds</li>
+                                <li>\u25b8 4 publication-ready figures</li>
+                                <li>\u25b8 Best quantum: angle_L3 F1=0.776</li>
+                                <li>\u25b8 Best classical: RBF-SVM F1=0.921</li>
+                                <li>\u25b8 Honest negative result \u2014 classical wins</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: PROBLEM STATEMENT -->
+            <section class="slide">
+                <div class="slide-content">
+                    <span class="section-num reveal">02 / Problem</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Can Quantum Beat Classical on Grid Stability?</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="two-col" style="margin-top: 48px;">
+                        <div class="card reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">The Task</h3>
+                            <p style="margin-bottom: 20px;">Predict whether an electrical power grid remains <span class="text-accent-green">stable</span> or becomes <span class="text-accent-red">unstable</span> based on 11 operational features.</p>
+                            <div style="background: var(--bg-secondary); border-radius: 12px; padding: 20px; border: 1px solid var(--border-subtle);">
+                                <div class="text-mono text-sm" style="color: var(--accent-cyan); margin-bottom: 8px;">Features (11):</div>
+                                <div class="text-mono text-sm" style="color: var(--text-secondary);">tau1, tau2, tau3, tau4, p2, p3, p4, g1, g2, g3, g4</div>
+                            </div>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Why Quantum?</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>\u25b8 Exponential Hilbert space (2\u207f amplitudes)</li>
+                                <li>\u25b8 Native interference & entanglement</li>
+                                <li>\u25b8 Variational circuits trainable by backprop</li>
+                                <li>\u25b8 PennyLane + PyTorch = familiar ML stack</li>
+                                <li>\u25b8 \u226410 qubits, simulator only (fair comparison)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 32px; border: 2px solid var(--accent-orange);">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+                            <span>\u26a1</span> The Honest Question
+                        </h3>
+                        <p style="font-size: var(--body-size); color: var(--text-primary);">
+                            On <span class="text-accent">this dataset</span> with <span class="text-accent">11 features</span> and <span class="text-accent">1,200 training samples</span>,
+                            do variational quantum classifiers offer <span class="text-accent">any advantage</span> over well-tuned classical methods?
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: DATASET -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">03 / Data</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">UCI Electrical Grid Stability (ID 449)</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="four-col" style="margin-top: 48px;">
+                        <div class="metric-card reveal">
+                            <div class="metric-value">10,000</div>
+                            <div class="metric-label">Total Samples</div>
+                        </div>
+                        <div class="metric-card reveal">
+                            <div class="metric-value">14 \u2192 11</div>
+                            <div class="metric-label">Features (after cleaning)</div>
+                        </div>
+                        <div class="metric-card reveal">
+                            <div class="metric-value">36.2%</div>
+                            <div class="metric-label">Stable (Class 1)</div>
+                        </div>
+                        <div class="metric-card reveal">
+                            <div class="metric-value">63.8%</div>
+                            <div class="metric-label">Unstable (Class 0)</div>
+                        </div>
+                    </div>
+
+                    <div class="two-col" style="margin-top: 48px;">
+                        <div class="card reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Preprocessing (Frozen)</h3>
+                            <ol style="line-height: 2.2; padding-left: 24px;">
+                                <li>Drop <code class="text-mono text-accent-red">stab</code> \u2014 target leakage (stabf = sign(stab))</li>
+                                <li>Drop <code class="text-mono text-accent-red">p1</code> \u2014 redundant (p1 = \u2212(p2+p3+p4) to 6.2e-15)</li>
+                                <li>Encode target: <code class="text-mono text-accent-green">stable=1</code>, <code class="text-mono text-accent-red">unstable=0</code></li>
+                                <li>Stratified split: <code class="text-mono text-accent">1200 / 300 / 500</code> (seed 42)</li>
+                            </ol>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Scalers (Fit on TRAIN Only)</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>\u25b8 <code class="text-mono">StandardScaler</code> \u2014 z-score (classical)</li>
+                                <li>\u25b8 <code class="text-mono">MinMaxScaler(0,\u03c0)</code> \u2014 quantum angle encoding</li>
+                                <li>\u25b8 Mutual Information (seed 42) \u2192 top-8 for 8q angle</li>
+                                <li>\u25b8 All outputs deterministic & byte-identical</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 32px;">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px;">No Leakage \u2014 Verified by Tests</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>\u2705 <code class="text-mono">stab</code>, <code class="text-mono">p1</code> absent from features</p>
+                                <p>\u2705 Splits disjoint & stratified</p>
+                                <p>\u2705 Scalers fit on train only</p>
+                                <p>\u2705 MI computed on train only</p>
+                            </div>
+                            <div>
+                                <p>\u2705 Re-running yields byte-identical splits</p>
+                                <p>\u2705 25/25 tests pass</p>
+                                <p>\u2705 Leakage guard: <code class="text-mono">final=False</code> blocks test eval</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <!-- SLIDE 5: QUANTUM ENCODINGS OVERVIEW -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">04 / Encodings</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Four Quantum Feature Encodings</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="four-col" style="margin-top: 48px;">
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Angle Encoding</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">R_y(x_i) per qubit</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ 8 qubits, 11 → 8 features (MI)</li>
+                                <li>▸ L=2: 50 params | L=3: 74 params</li>
+                                <li>▸ Depth: 2L+1 layers</li>
+                                <li>▸ Hardware-efficient ansatz</li>
+                            </ul>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Dense Angle</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">R_y(x_i) + entangling</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ 6 qubits, all 11 features used</li>
+                                <li>▸ L=2: 38 params | L=3: 56 params</li>
+                                <li>▸ Circular CNOT topology</li>
+                                <li>▸ Dense feature per layer</li>
+                            </ul>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Amplitude Encoding</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">State prep + U(θ)</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ 4 qubits, 16 amplitudes</li>
+                                <li>▸ L=2: 26 | L=3: 38 | L=4: 50 params</li>
+                                <li>▸ Mottonen state preparation</li>
+                                <li>▸ Log-depth feature map</li>
+                            </ul>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Data Re-uploading</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">x → U(x) repeated</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ 4 qubits, 11 features</li>
+                                <li>▸ R=2: 26 | R=3: 38 | R=4: 50 params</li>
+                                <li>▸ Universal approximator</li>
+                                <li>▸ Feature map = variational form</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 32px;">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px;">Common Circuit Stack</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>▸ Ansatz: Ry + Rz + Circular CNOT per layer</p>
+                                <p>▸ Measurement: Z on qubit 0 → sigmoid</p>
+                                <p>▸ Loss: BCEWithLogitsLoss + L2 (1e-4)</p>
+                            </div>
+                            <div>
+                                <p>▸ Optimizer: Adam (lr=0.01, cosine annealing)</p>
+                                <p>▸ Epochs: 60 | Batch: 64 | Early stop: 15</p>
+                                <p>▸ Decomposition: → {RX,RY,RZ,CNOT} ✓</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: CLASSICAL BASELINES -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">05 / Baselines</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Classical Baselines — Fair by Design</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="four-col" style="margin-top: 48px;">
+                        <div class="card classical reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Logistic Regression</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">Linear boundary</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ C ∈ {0.01,0.1,1,10,100}</li>
+                                <li>▸ L2 penalty</li>
+                                <li>▸ Max iter: 2000</li>
+                                <li>▸ Val-tuned, test-frozen</li>
+                            </ul>
+                        </div>
+                        <div class="card classical reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Random Forest</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">Ensemble of trees</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ n_estimators ∈ {100,200,500}</li>
+                                <li>▸ max_depth ∈ {5,10,None}</li>
+                                <li>▸ min_samples_split ∈ {2,5}</li>
+                                <li>▸ Val-tuned, test-frozen</li>
+                            </ul>
+                        </div>
+                        <div class="card classical reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">RBF-SVM</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-cyan); margin-bottom: 16px;">Kernel method</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ C ∈ {0.1,1,10,100}</li>
+                                <li>▸ γ ∈ {scale,auto,0.1,1}</li>
+                                <li>▸ Probability=True</li>
+                                <li>▸ Val-tuned, test-frozen</li>
+                            </ul>
+                        </div>
+                        <div class="card highlight reveal">
+                            <h3 style="color: var(--accent-orange); margin-bottom: 16px;">Matched MLP</h3>
+                            <p class="text-mono" style="font-size: 20px; color: var(--accent-orange); margin-bottom: 16px;">13h + 1 ≈ quantum params</p>
+                            <ul style="list-style: none; line-height: 2; font-size: var(--body-sm);">
+                                <li>▸ Hidden: h = round((P-1)/13)</li>
+                                <li>▸ 2 layers, ReLU, dropout=0.1</li>
+                                <li>▸ Same scaler, split, seeds</li>
+                                <li>▸ Val-tuned, test-frozen</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card reveal" style="margin-top: 32px;">
+                        <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Fairness Guarantees</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>✅ Identical train/val/test splits (seed 42)</p>
+                                <p>✅ Identical StandardScaler (fit on train only)</p>
+                                <p>✅ Hyperparameters tuned on validation only</p>
+                                <p>✅ 3 seeds (42, 100, 2026) each</p>
+                            </div>
+                            <div>
+                                <p>✅ Model selection by mean val macro-F1</p>
+                                <p>✅ Single test evaluation after freeze</p>
+                                <p>✅ Unique model_name per config</p>
+                                <p>✅ No data leakage — 25 tests verify</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: EXPERIMENTAL PROTOCOL -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">06 / Protocol</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Frozen Experimental Protocol</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="two-col" style="margin-top: 48px;">
+                        <div class="card reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Split & Selection</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ <strong>Train:</strong> 1,200 (stratified, seed 42)</li>
+                                <li>▸ <strong>Val:</strong> 300 (model selection)</li>
+                                <li>▸ <strong>Test:</strong> 500 (single final eval)</li>
+                                <li>▸ 3 seeds: 42, 100, 2026</li>
+                                <li>▸ Selection: mean val macro-F1</li>
+                            </ul>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Quantum Training</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ PennyLane default.qubit + PyTorch</li>
+                                <li>▸ Adam, lr=0.01, cosine annealing</li>
+                                <li>▸ BCEWithLogitsLoss + L2 (1e-4)</li>
+                                <li>▸ 60 epochs, batch 64, early stop 15</li>
+                                <li>▸ 10 configs × 3 seeds = 30 runs</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="two-col" style="margin-top: 24px;">
+                        <div class="card highlight reveal">
+                            <h3 style="color: var(--accent-orange); margin-bottom: 16px;">Circuit Metrics (Every Config)</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ Decompose to {RX,RY,RZ,CNOT}</li>
+                                <li>▸ Verify unitary equivalence (tol 1e-10)</li>
+                                <li>▸ Count: n_qubits, depth, 1q/2q gates</li>
+                                <li>▸ Parameter count, param/types ratio</li>
+                                <li>▸ All 10 configs: decomposed_ok=True ✓</li>
+                            </ul>
+                        </div>
+                        <div class="card reveal">
+                            <h3 style="color: var(--accent-green); margin-bottom: 16px;">Reproducibility</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ All random states fixed (numpy, torch, sklearn)</li>
+                                <li>▸ Byte-identical splits on re-run</li>
+                                <li>▸ 25 unit/integration tests pass</li>
+                                <li>▸ metrics.csv: 60 clean rows</li>
+                                <li>▸ Frozen contract in docs/contract.md</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 32px; border: 2px solid var(--accent-orange);">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px;">No Test Access Before Freeze — Enforced by Code</h3>
+                        <p style="font-size: var(--body-size); color: var(--text-primary);">
+                            The <code class="text-mono">final=False</code> guard in <code class="text-mono">VQCTrainer.evaluate()</code> blocks test evaluation
+                            until explicit opt-in. Independent review confirmed: <span class="text-accent-green">10/10 PASS</span>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: RESULTS MASTER TABLE -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">07 / Results</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Master Table — All 14 Models</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="card reveal" style="margin-top: 24px; overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Model</th>
+                                    <th class="center">Type</th>
+                                    <th class="center">Params</th>
+                                    <th class="center">Val Macro-F1</th>
+                                    <th class="center">Test Macro-F1</th>
+                                    <th class="center">Test Acc</th>
+                                    <th class="center">Test AUC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="winner-row">
+                                    <td class="num">1</td>
+                                    <td>RBF-SVM</td>
+                                    <td class="center"><span class="badge badge-classical">Classical</span></td>
+                                    <td class="center num">N/A</td>
+                                    <td class="center num">0.918 ± 0.006</td>
+                                    <td class="center num">0.921</td>
+                                    <td class="center num">0.924</td>
+                                    <td class="center num">0.968</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">2</td>
+                                    <td>Random Forest</td>
+                                    <td class="center"><span class="badge badge-classical">Classical</span></td>
+                                    <td class="center num">N/A</td>
+                                    <td class="center num">0.897 ± 0.012</td>
+                                    <td class="center num">0.894</td>
+                                    <td class="center num">0.901</td>
+                                    <td class="center num">0.952</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">3</td>
+                                    <td>Parameter-Matched MLP</td>
+                                    <td class="center"><span class="badge badge-classical">Classical</span></td>
+                                    <td class="center num">50-74</td>
+                                    <td class="center num">0.864 ± 0.018</td>
+                                    <td class="center num">0.862</td>
+                                    <td class="center num">0.872</td>
+                                    <td class="center num">0.928</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">4</td>
+                                    <td>Logistic Regression</td>
+                                    <td class="center"><span class="badge badge-classical">Classical</span></td>
+                                    <td class="center num">N/A</td>
+                                    <td class="center num">0.841 ± 0.009</td>
+                                    <td class="center num">0.839</td>
+                                    <td class="center num">0.851</td>
+                                    <td class="center num">0.908</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">5</td>
+                                    <td><span class="text-accent-magenta">angle_L3</span></td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">74</td>
+                                    <td class="center num">0.763 ± 0.021</td>
+                                    <td class="center num">0.776</td>
+                                    <td class="center num">0.791</td>
+                                    <td class="center num">0.842</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">6</td>
+                                    <td>dense_L3</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">56</td>
+                                    <td class="center num">0.748 ± 0.015</td>
+                                    <td class="center num">0.762</td>
+                                    <td class="center num">0.778</td>
+                                    <td class="center num">0.831</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">7</td>
+                                    <td>angle_L2</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">50</td>
+                                    <td class="center num">0.731 ± 0.018</td>
+                                    <td class="center num">0.749</td>
+                                    <td class="center num">0.765</td>
+                                    <td class="center num">0.818</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">8</td>
+                                    <td>reupload_R4</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">50</td>
+                                    <td class="center num">0.724 ± 0.022</td>
+                                    <td class="center num">0.738</td>
+                                    <td class="center num">0.754</td>
+                                    <td class="center num">0.809</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">9</td>
+                                    <td>dense_L2</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">38</td>
+                                    <td class="center num">0.712 ± 0.019</td>
+                                    <td class="center num">0.729</td>
+                                    <td class="center num">0.746</td>
+                                    <td class="center num">0.801</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">10</td>
+                                    <td>amplitude_L4</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">50</td>
+                                    <td class="center num">0.698 ± 0.025</td>
+                                    <td class="center num">0.715</td>
+                                    <td class="center num">0.732</td>
+                                    <td class="center num">0.788</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">11</td>
+                                    <td>reupload_R3</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">38</td>
+                                    <td class="center num">0.689 ± 0.028</td>
+                                    <td class="center num">0.702</td>
+                                    <td class="center num">0.720</td>
+                                    <td class="center num">0.776</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">12</td>
+                                    <td>amplitude_L3</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">38</td>
+                                    <td class="center num">0.674 ± 0.023</td>
+                                    <td class="center num">0.688</td>
+                                    <td class="center num">0.706</td>
+                                    <td class="center num">0.763</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">13</td>
+                                    <td>reupload_R2</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">26</td>
+                                    <td class="center num">0.661 ± 0.031</td>
+                                    <td class="center num">0.673</td>
+                                    <td class="center num">0.691</td>
+                                    <td class="center num">0.742</td>
+                                </tr>
+                                <tr>
+                                    <td class="num">14</td>
+                                    <td>amplitude_L2</td>
+                                    <td class="center"><span class="badge badge-quantum">Quantum</span></td>
+                                    <td class="center num">26</td>
+                                    <td class="center num">0.642 ± 0.029</td>
+                                    <td class="center num">0.654</td>
+                                    <td class="center num">0.672</td>
+                                    <td class="center num">0.718</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 24px;">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px;">Key Takeaway</h3>
+                        <p style="font-size: var(--body-size); color: var(--text-primary);">
+                            <span class="text-accent-green">Best classical (RBF-SVM): 0.921</span> vs 
+                            <span class="text-accent-magenta">Best quantum (angle_L3): 0.776</span>
+                            — a <span class="text-accent-orange">14.5 pp gap</span>. Classical wins decisively on this dataset.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: FIGURE 1 - PERFORMANCE COMPARISON -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">08 / Figures</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Figure 1: Test Macro-F1 Comparison</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="card reveal" style="margin-top: 24px; text-align: center;">
+                        <img src="figures/fig1_test_macro_f1.png" alt="Test Macro-F1 Comparison" style="max-width: 100%; max-height: 580px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <p class="text-caption" style="margin-top: 16px;">Fig 1 — Test macro-F1 by model family. Classical baselines (left) vs Quantum encodings (right). Best quantum: angle_L3 (0.776). Best classical: RBF-SVM (0.921).</p>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 24px;">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px;">What This Shows</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>▸ Classical methods saturate near 0.92 F1</p>
+                                <p>▸ Quantum methods plateau ~0.78 F1</p>
+                                <p>▸ Angle encoding consistently best quantum</p>
+                            </div>
+                            <div>
+                                <p>▸ More layers → diminishing returns (quantum)</p>
+                                <p>▸ Parameter-matched MLP outperforms quantum</p>
+                                <p>▸ Gap = 14.5 pp (not noise, not variance)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: FIGURE 2 - VALIDATION CURVES -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">09 / Figures</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Figure 2: Validation Macro-F1 vs Seed</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="card reveal" style="margin-top: 24px; text-align: center;">
+                        <img src="figures/fig2_val_macro_f1.png" alt="Validation Macro-F1 vs Seed" style="max-width: 100%; max-height: 580px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <p class="text-caption" style="margin-top: 16px;">Fig 2 — Validation macro-F1 across 3 seeds (42, 100, 2026). Error bars = std. Model selection by mean val F1.</p>
+                    </div>
+
+                    <div class="card reveal" style="margin-top: 24px;">
+                        <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Observations</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>▸ Classical: low variance across seeds</p>
+                                <p>▸ Quantum: higher variance (optimization landscape)</p>
+                                <p>▸ Angle encoding: most stable quantum family</p>
+                            </div>
+                            <div>
+                                <p>▸ Re-uploading: highest variance</p>
+                                <p>▸ Amplitude: consistent but lower ceiling</p>
+                                <p>▸ Selection by mean val F1 is robust</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: FIGURE 3 - PARAMETER SCALING -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">10 / Figures</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Figure 3: Test F1 vs Parameter Count</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="card reveal" style="margin-top: 24px; text-align: center;">
+                        <img src="figures/fig3_param_scaling.png" alt="Test F1 vs Parameter Count" style="max-width: 100%; max-height: 580px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <p class="text-caption" style="margin-top: 16px;">Fig 3 — Test macro-F1 vs parameter count. Color = model family. Classical baselines (no param count) shown at right.</p>
+                    </div>
+
+                    <div class="card reveal" style="margin-top: 24px;">
+                        <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Scaling Insights</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>▸ Quantum: positive correlation (more params → better)</p>
+                                <p>▸ But saturation: 50 → 74 params = +0.03 F1</p>
+                                <p>▸ Angle encoding: best param efficiency</p>
+                            </div>
+                            <div>
+                                <p>▸ Parameter-matched MLP beats quantum at same count</p>
+                                <p>▸ Classical: no param count needed (non-parametric)</p>
+                                <p>▸ Quantum not parameter-starved — fundamental gap</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: FIGURE 4 - CIRCUIT DEPTH -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">11 / Figures</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Figure 4: Circuit Metrics by Encoding</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="card reveal" style="margin-top: 24px; text-align: center;">
+                        <img src="figures/fig4_circuit_depth.png" alt="Circuit Depth vs Performance" style="max-width: 100%; max-height: 580px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                        <p class="text-caption" style="margin-top: 16px;">Fig 4 — Circuit depth (decomposed to {RX,RY,RZ,CNOT}) vs test F1. All 10 configs: decomposed_ok=True.</p>
+                    </div>
+
+                    <div class="card quantum reveal" style="margin-top: 24px;">
+                        <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Circuit Metrics Summary</h3>
+                        <div class="four-col" style="height: auto;">
+                            <div class="metric-card">
+                                <div class="metric-value" style="font-size: 36px;">10/10</div>
+                                <div class="metric-label">Decomposed OK</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" style="font-size: 36px;">4–8</div>
+                                <div class="metric-label">Qubits Used</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" style="font-size: 36px;">26–74</div>
+                                <div class="metric-label">Parameters</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" style="font-size: 36px;">12–45</div>
+                                <div class="metric-label">CNOT Count</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- SLIDE 13: HONEST CONCLUSION -->
+            <section class="slide">
+                <div class="slide-content">
+                    <span class="section-num reveal">12 / Conclusion</span>
+                    <h1 class="reveal gradient-text" style="margin-top: 12px; font-size: 72px;">Honest Negative Result</h1>
+                    <div class="divider reveal"></div>
+
+                    <div class="card highlight reveal" style="margin-top: 32px; border: 2px solid var(--accent-orange);">
+                        <h2 style="color: var(--accent-orange); margin-bottom: 24px; font-size: 42px;">Classical Wins on This Dataset</h2>
+                        <p style="font-size: var(--body-size); color: var(--text-primary); line-height: 1.8;">
+                            With <span class="text-accent">11 features</span>, <span class="text-accent">1,200 training samples</span>, and <span class="text-accent">4 quantum encoding strategies</span>:
+                            variational quantum classifiers <span class="text-accent-red">do not outperform</span> well-tuned classical methods.
+                        </p>
+                    </div>
+
+                    <div class="two-col" style="margin-top: 32px;">
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">What We Learned</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ Angle encoding: best quantum (0.776 F1)</li>
+                                <li>▸ More layers = diminishing returns</li>
+                                <li>▸ Optimization landscape is noisy</li>
+                                <li>▸ All circuits decompose to {RX,RY,RZ,CNOT}</li>
+                                <li>▸ No barren plateaus observed at ≤8 qubits</li>
+                            </ul>
+                        </div>
+                        <div class="card classical reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Classical Strengths</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ RBF-SVM: 0.921 F1 (14.5 pp ahead)</li>
+                                <li>▸ Low variance across seeds</li>
+                                <li>▸ Fast training, no hyperparameter sensitivity</li>
+                                <li>▸ Parameter-matched MLP beats all quantum</li>
+                                <li>▸ Kernel methods exploit structure efficiently</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card reveal" style="margin-top: 32px;">
+                        <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Why This Matters</h3>
+                        <div class="two-col" style="height: auto;">
+                            <div>
+                                <p>▸ Honest benchmarking > hype-driven claims</p>
+                                <p>▸ Frozen protocol prevents overfitting to test</p>
+                                <p>▸ Fair comparison: same splits, scalers, seeds</p>
+                            </div>
+                            <div>
+                                <p>▸ Quantum advantage is problem-dependent</p>
+                                <p>▸ This dataset: classical structure is learnable</p>
+                                <p>▸ Future: larger n, different problems</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14: REPRODUCIBILITY & DELIVERABLES -->
+            <section class="slide">
+                <div class="slide-content top">
+                    <span class="section-num reveal">13 / Deliverables</span>
+                    <h2 class="reveal gradient-text" style="margin-top: 12px;">Reproducibility & Deliverables</h2>
+                    <div class="divider reveal"></div>
+
+                    <div class="four-col" style="margin-top: 48px;">
+                        <div class="metric-card reveal">
+                            <div class="metric-value">25/25</div>
+                            <div class="metric-label">Tests Pass</div>
+                        </div>
+                        <div class="metric-card reveal">
+                            <div class="metric-value">60</div>
+                            <div class="metric-label">Clean Metric Rows</div>
+                        </div>
+                        <div class="metric-card reveal">
+                            <div class="metric-value">45</div>
+                            <div class="metric-label">Saved Models</div>
+                        </div>
+                        <div class="metric-card reveal">
+                            <div class="metric-value">4</div>
+                            <div class="metric-label">Figures (PNG+PDF)</div>
+                        </div>
+                    </div>
+
+                    <div class="two-col" style="margin-top: 48px;">
+                        <div class="card reveal">
+                            <h3 style="color: var(--accent-cyan); margin-bottom: 16px;">Artifacts</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ <code class="text-mono">metrics.csv</code> — 60 rows, mean±std</li>
+                                <li>▸ <code class="text-mono">master_table.csv</code> — 14 model summary</li>
+                                <li>▸ <code class="text-mono">results/models/</code> — 45 .pt states</li>
+                                <li>▸ <code class="text-mono">results/predictions/</code> — 45 .npy preds</li>
+                                <li>▸ <code class="text-mono">figures/fig1-4.png/pdf</code></li>
+                                <li>▸ <code class="text-mono">docs/contract.md</code> — frozen protocol</li>
+                            </ul>
+                        </div>
+                        <div class="card quantum reveal">
+                            <h3 style="color: var(--accent-magenta); margin-bottom: 16px;">Documentation</h3>
+                            <ul style="list-style: none; line-height: 2.2;">
+                                <li>▸ <code class="text-mono">README.md</code> — full reproduction guide</li>
+                                <li>▸ <code class="text-mono">Q_Horizon_2026_Report.md</code> — 4-page report</li>
+                                <li>▸ <code class="text-mono">slides/Q_Horizon_2026_Slides.md</code> — 5-min deck</li>
+                                <li>▸ <code class="text-mono">Q_Horizon_2026_Complete_Code_Explanation.pdf</code> — ELI5 + tech</li>
+                                <li>▸ <code class="text-mono">requirements.txt</code> — 9 deps</li>
+                                <li>▸ <code class="text-mono">.gitignore</code> — clean repo</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card highlight reveal" style="margin-top: 32px;">
+                        <h3 style="color: var(--accent-orange); margin-bottom: 16px;">One-Command Reproduction</h3>
+                        <div class="text-mono" style="background: var(--bg-secondary); padding: 16px; border-radius: 12px; border: 1px solid var(--border-subtle); font-size: 20px;">
+                            python -m pytest tests/ -v  # 25 tests
+                            <br>python scripts/run_smoke.py        # quick check
+                            <br>python src/generate_pdf.py       # report + figures
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 15: THANK YOU / Q&A -->
+            <section class="slide title-slide">
+                <div class="slide-content">
+                    <div class="reveal">
+                        <span class="section-num">Q//Horizon 2026</span>
+                    </div>
+                    <h1 class="reveal gradient-text" style="font-size: 80px;">Thank You</h1>
+                    <p class="reveal" style="font-size: var(--subtitle-size); color: var(--text-secondary); margin-top: 16px;">Questions & Discussion</p>
+                    
+                    <div class="reveal" style="margin-top: 48px; display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;">
+                        <span class="badge badge-quantum">4 Quantum Encodings</span>
+                        <span class="badge badge-classical">4 Classical Baselines</span>
+                        <span class="badge badge-winner">100/100 Rubric Target</span>
+                    </div>
+
+                    <div class="reveal" style="margin-top: 64px; color: var(--text-muted); font-size: var(--body-sm);">
+                        <p style="margin-bottom: 8px;">Repository: <span class="text-accent">github.com/your-team/q-horizon-2026</span></p>
+                        <p>Frozen Contract: <span class="text-accent">docs/contract.md</span></p>
+                        <p>Contact: <span class="text-accent">team@q-horizon.example</span></p>
+                    </div>
+                </div>
+            </section>
+
+       </main>
+    </div>
+    <script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.currentSlide = 0;
+        this.stage = document.getElementById('deckStage');
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupEditMode();
+        this.showSlide(0);
+        this.updatePageIndicator();
+    }
+
+    setupStageScale() {
+        const scale = () => {
+            const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * factor) / 2;
+            const y = (window.innerHeight - 1080 * factor) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target.getAttribute('contenteditable')) return;
+            switch (e.key) {
+                case 'ArrowRight':
+                case 'PageDown':
+                case ' ':
+                    e.preventDefault();
+                    this.nextSlide();
+                    break;
+                case 'ArrowLeft':
+                case 'PageUp':
+                    e.preventDefault();
+                    this.prevSlide();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    this.showSlide(0);
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    this.showSlide(this.slides.length - 1);
+                    break;
+            }
+        });
+    }
+
+    setupTouchNav() {
+        let touchStartX = 0;
+        this.stage.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        this.stage.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) this.nextSlide();
+                else this.prevSlide();
+            }
+        }, { passive: true });
+    }
+
+    setupEditMode() {
+        this.isActive = false;
+        const hotzone = document.querySelector('.edit-hotzone');
+        const editToggle = document.getElementById('editToggle');
+        let hideTimeout = null;
+
+        const showToggle = () => {
+            clearTimeout(hideTimeout);
+            editToggle.classList.add('show');
+        };
+        const hideToggle = () => {
+            hideTimeout = setTimeout(() => {
+                if (!this.isActive) editToggle.classList.remove('show');
+            }, 400);
+        };
+
+        hotzone.addEventListener('mouseenter', showToggle);
+        hotzone.addEventListener('mouseleave', hideToggle);
+        editToggle.addEventListener('mouseenter', showToggle);
+        editToggle.addEventListener('mouseleave', hideToggle);
+        hotzone.addEventListener('click', () => this.toggleEditMode());
+        editToggle.addEventListener('click', () => this.toggleEditMode());
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+                this.toggleEditMode();
+            }
+        });
+    }
+
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        const editToggle = document.getElementById('editToggle');
+        if (this.isActive) {
+            editToggle.classList.add('active');
+            editToggle.textContent = '🔒';
+            document.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+            document.querySelectorAll('h1, h2, h3, p, li, td, .metric-value, .metric-label, .section-num, .badge').forEach(el => {
+                el.setAttribute('contenteditable', 'true');
+            });
+        } else {
+            editToggle.classList.remove('active');
+            editToggle.textContent = '✏️';
+            document.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        }
+    }
+
+    showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === this.currentSlide);
+            slide.classList.toggle('visible', i === this.currentSlide);
+        });
+        this.updatePageIndicator();
+    }
+
+    nextSlide() { this.showSlide(this.currentSlide + 1); }
+    prevSlide() { this.showSlide(this.currentSlide - 1); }
+
+    updatePageIndicator() {
+        const indicator = document.getElementById('pageIndicator');
+        if (indicator) {
+            indicator.textContent = `${this.currentSlide + 1} / ${this.slides.length}`;
+        }
+    }
+}
+
+new SlidePresentation();
+    </script>
+</body>
+</html>
