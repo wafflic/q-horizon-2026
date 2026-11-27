@@ -164,13 +164,25 @@ def _count_mlp_params(h):
 
 
 def _append_classical_csv(metrics):
+    """Idempotent CSV write using shared trainer's dedup logic."""
     vt.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    write_header = not vt.METRICS_CSV.exists()
-    with open(vt.METRICS_CSV, "a", newline="") as f:
+
+    existing_rows = []
+    if vt.METRICS_CSV.exists():
+        with open(vt.METRICS_CSV, "r", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if not (row.get("model_name") == metrics["model_name"] and row.get("seed") == str(metrics["seed"])):
+                    existing_rows.append(row)
+
+    new_row = {k: metrics.get(k, "") for k in vt.CSV_COLUMNS}
+
+    with open(vt.METRICS_CSV, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=vt.CSV_COLUMNS)
-        if write_header:
-            writer.writeheader()
-        writer.writerow({k: metrics.get(k, "") for k in vt.CSV_COLUMNS})
+        writer.writeheader()
+        for row in existing_rows:
+            writer.writerow(row)
+        writer.writerow(new_row)
 
 
 def _save_mlp_state(model_name, seed, h, model):
