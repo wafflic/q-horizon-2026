@@ -44,6 +44,7 @@ from vqc_trainer import (  # noqa: E402
     DECISION_THRESHOLD,
     SEEDS,
     VQCTrainer,
+    _feat,
     _reset_registered_models,
     run_classical_baseline,
     set_output_dirs,
@@ -77,11 +78,6 @@ def load_data() -> dict:
         "y_val": d["y_val"],
         "y_test": d["y_test"],
     }
-
-
-def _feat(x, j):
-    """Feature j for 1-D sample or batched input."""
-    return x[:, j] if x.ndim > 1 else x[j]
 
 
 def build_reup_circuit(x, weights):

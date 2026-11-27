@@ -38,6 +38,7 @@ from sklearn.metrics import accuracy_score, f1_score
 
 sys.path.insert(0, str(Path(__file__).parent))
 import vqc_trainer as vt  # shared trainer: constants, CSV contract, helpers
+_feat = vt._feat  # shared single-sample/batch feature accessor
 
 N_QUBITS = 6
 N_FEATURES = 11
@@ -50,11 +51,6 @@ MODELS_DIR = vt.RESULTS_DIR / "models"
 def load_data():
     d = np.load("data/processed/data_splits.npz", allow_pickle=True)
     return d
-
-
-def _feat(x, i):
-    """Feature i for a single sample (1D) or a batch (2D, broadcastable)."""
-    return x[i] if x.ndim == 1 else x[:, i]
 
 
 # --------------------------------------------------------------------------- #

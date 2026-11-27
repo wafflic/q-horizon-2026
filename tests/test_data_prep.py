@@ -66,22 +66,21 @@ def test_split_stratification():
 
 
 def test_split_reproducibility():
-    """Re-running data_prep yields identical indices."""
-    # Run data_prep again and compare
+    """Re-running data_prep yields byte-identical split indices and arrays."""
     import subprocess
     import sys
+    import hashlib
+    data_before = np.load(NPZ_PATH, allow_pickle=True)
+    idx_before = {k: data_before[k].copy() for k in ("idx_train", "idx_val", "idx_test")}
+    X_before = data_before["X_train_std"].copy()
+
     result = subprocess.run([sys.executable, "src/data_prep.py"], capture_output=True, text=True, cwd=".")
     assert result.returncode == 0, f"data_prep failed: {result.stderr}"
-    data1 = np.load(NPZ_PATH, allow_pickle=True)
-    # Since we didn't change inputs, indices should be identical
-    # (This test is more of a sanity check that the seed is fixed)
-    # Re-verify the saved arrays
-    idx_train = data1["idx_train"]
-    idx_val = data1["idx_val"]
-    idx_test = data1["idx_test"]
-    assert len(idx_train) == 1200
-    assert len(idx_val) == 300
-    assert len(idx_test) == 500
+
+    data_after = np.load(NPZ_PATH, allow_pickle=True)
+    for k, before in idx_before.items():
+        assert np.array_equal(before, data_after[k]), f"{k} changed on re-run (seed not fixed)"
+    assert np.array_equal(X_before, data_after["X_train_std"]), "X_train_std changed on re-run"
 
 
 def test_npz_shapes():
@@ -115,12 +114,9 @@ def test_npz_shapes():
     assert y_train.shape == (1200,)
     assert y_val.shape == (300,)
     assert y_test.shape == (500,)
-    # Indices should correctly index into raw (raw values, before scaling)
-    assert np.allclose(X_raw[idx_train], data["X_raw"][idx_train])
-    assert np.allclose(X_raw[idx_val], data["X_raw"][idx_val])
-    assert np.allclose(X_raw[idx_test], data["X_raw"][idx_test])
-    # Actually X_train_std is scaled, so can't compare directly. Just check indexing works.
-    assert np.allclose(X_raw[idx_train], data["X_raw"][idx_train])
+    # Indices must be valid positions into the 10000-row raw array
+    for idx in (idx_train, idx_val, idx_test):
+        assert idx.min() >= 0 and idx.max() < 10000
 
 
 def test_scalers_persisted():

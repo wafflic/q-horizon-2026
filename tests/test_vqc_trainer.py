@@ -24,10 +24,10 @@ def test_roc_auc_positive_class():
     # Reverse: should be 0
     auc_rev = _roc_auc_score(y_true, 1 - y_score)
     assert auc_rev == 0.0
-    # Logits (not probabilities) should also work
+    # Logits (out of [0,1]) must be rejected, not silently squashed
     logits = np.array([-2.0, -1.5, 1.5, 2.0])
-    auc_logits = _roc_auc_score(y_true, logits)
-    assert abs(auc_logits - 1.0) < 1e-6
+    with pytest.raises(ValueError, match="probabilities in"):
+        _roc_auc_score(y_true, logits)
 
 
 def test_model_name_uniqueness():
@@ -258,6 +258,48 @@ def test_classical_baseline_contract():
             # All CSV columns present
             for col in CSV_COLUMNS:
                 assert col in m
+    finally:
+        shutil.rmtree(tmp_results)
+        shutil.rmtree(tmp_preds)
+
+
+def test_csv_idempotent_rerun():
+    """Re-running the same (model_name, seed) must not duplicate CSV rows."""
+    import csv
+    import tempfile
+    import shutil
+    tmp_results = tempfile.mkdtemp()
+    tmp_preds = tempfile.mkdtemp()
+    set_output_dirs(results_dir=tmp_results, predictions_dir=tmp_preds)
+    try:
+        from sklearn.linear_model import LogisticRegression
+
+        X_train = np.random.randn(100, 4)
+        y_train = np.random.randint(0, 2, 100)
+
+        def clf_factory(seed):
+            return LogisticRegression(max_iter=200, random_state=seed)
+
+        # Run the SAME config twice (as a re-run would)
+        for _ in range(2):
+            _reset_registered_models()
+            run_classical_baseline(
+                model_name="idem_test",
+                model_type="classical",
+                encoding="none",
+                clf_factory=clf_factory,
+                X_train=X_train, y_train=y_train,
+                X_val=X_train, y_val=y_train,
+                X_test=X_train, y_test=y_train,
+                num_features=4,
+                final=True,
+            )
+
+        with open(f"{tmp_results}/metrics.csv", newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["model_name"] == "idem_test"]
+        # 3 seeds, no duplication after two full runs
+        assert len(rows) == 3, f"expected 3 rows after re-run, got {len(rows)}"
+        assert sorted(int(r["seed"]) for r in rows) == [42, 100, 2026]
     finally:
         shutil.rmtree(tmp_results)
         shutil.rmtree(tmp_preds)

@@ -91,15 +91,19 @@ def _register_model_name(name: str) -> None:
 def _roc_auc_score(y_true: np.ndarray, y_score: np.ndarray) -> float:
     """
     ROC-AUC on positive class (stable=1).
-    y_score: model's predicted probability/logit for class 1 (stable).
+    y_score: model's predicted PROBABILITY for class 1 (stable), in [0, 1].
+    Callers pass sigmoid/softmax outputs; logits must be squashed first.
     """
-    # Ensure binary labels 0/1
     y_true = np.asarray(y_true).astype(int)
     y_score = np.asarray(y_score)
-    # If y_score are logits, convert to probability
-    if y_score.min() < 0 or y_score.max() > 1:
-        y_score = 1 / (1 + np.exp(-y_score))
+    if y_score.min() < 0.0 or y_score.max() > 1.0:
+        raise ValueError("y_score must be probabilities in [0, 1]; squash logits first")
     return roc_auc_score(y_true, y_score)
+
+
+def _feat(x, i):
+    """Feature i for a single sample (1D) or a batch (2D, broadcastable)."""
+    return x[i] if x.ndim == 1 else x[:, i]
 
 
 class VQCTrainer:
