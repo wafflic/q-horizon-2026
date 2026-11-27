@@ -336,14 +336,27 @@ class VQCTrainer:
 
     def _append_csv(self, metrics: dict) -> None:
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-        write_header = not METRICS_CSV.exists()
-        with open(METRICS_CSV, "a", newline="") as f:
+
+        # Read existing rows, drop any with same (model_name, seed), then rewrite
+        existing_rows = []
+        if METRICS_CSV.exists():
+            with open(METRICS_CSV, "r", newline="") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    # Keep rows that DON'T match this model_name AND seed
+                    if not (row.get("model_name") == metrics["model_name"] and row.get("seed") == str(metrics["seed"])):
+                        existing_rows.append(row)
+
+        # Ensure empty strings for NaN test metrics
+        new_row = {k: metrics.get(k, "") for k in CSV_COLUMNS}
+
+        # Write all existing + new row
+        with open(METRICS_CSV, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
-            if write_header:
-                writer.writeheader()
-            # Ensure empty strings for NaN test metrics
-            row = {k: metrics.get(k, "") for k in CSV_COLUMNS}
-            writer.writerow(row)
+            writer.writeheader()
+            for row in existing_rows:
+                writer.writerow(row)
+            writer.writerow(new_row)
 
 
 def run_classical_baseline(
@@ -410,15 +423,25 @@ def run_classical_baseline(
             "test_f1": round(test_f1, 6) if not np.isnan(test_f1) else "",
             "test_roc_auc": round(test_roc_auc, 6) if not np.isnan(test_roc_auc) else "",
         }
-        # Append to same CSV
+        # Idempotent CSV write: read, dedup, rewrite (same logic as VQCTrainer._append_csv)
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-        write_header = not METRICS_CSV.exists()
-        with open(METRICS_CSV, "a", newline="") as f:
+
+        existing_rows = []
+        if METRICS_CSV.exists():
+            with open(METRICS_CSV, "r", newline="") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if not (row.get("model_name") == metrics["model_name"] and row.get("seed") == str(metrics["seed"])):
+                        existing_rows.append(row)
+
+        new_row = {k: metrics.get(k, "") for k in CSV_COLUMNS}
+
+        with open(METRICS_CSV, "w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
-            if write_header:
-                writer.writeheader()
-            row = {k: metrics.get(k, "") for k in CSV_COLUMNS}
-            writer.writerow(row)
+            writer.writeheader()
+            for row in existing_rows:
+                writer.writerow(row)
+            writer.writerow(new_row)
 
         all_metrics.append(metrics)
     return all_metrics
