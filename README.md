@@ -135,8 +135,6 @@ python src/generate_pdf.py        # Produces complete technical PDF
 ## Competition Context
 
 **Q//Horizon 2026** — American University in Cairo  
-**Submission deadline:** November 28, 2026
-
 This repository represents a complete, reproducible, and honestly reported investigation. The code runs, the tests pass, the figures are generated, and the conclusion follows the data.
 
 ---
