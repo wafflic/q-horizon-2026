@@ -13,9 +13,10 @@ python src/data_prep.py              # Generate frozen splits
 python scripts/run_smoke.py           # Verify no leakage
 pytest tests/ -v                     # Run 25 tests
 
-# Train models (example: angle VQC)
-python scripts/run_person1.py --phase val   # Validation phase
-python scripts/run_person1.py --phase final # Test evaluation (after freeze)
+# Train models
+python scripts/run_person1.py         # Angle VQC (L2/L3) + RF (smoke->val->test in one shot)
+python scripts/run_person4.py val     # Re-uploading VQC + LogReg (smoke|circuit-metrics|val|test)
+python scripts/run_person4.py test    # ...then the one test-eval pass
 
 # Generate results
 python src/evaluate.py               # Master table + 4 figures

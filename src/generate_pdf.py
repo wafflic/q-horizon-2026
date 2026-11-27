@@ -218,7 +218,7 @@ def build_pdf():
         "Like shining a flashlight at 8 dials (one per qubit) where the angle of each dial encodes one feature value. "
         "Then we add layers of quantum gates that mix the dials together. 2 or 3 layers tested.",
         "8 qubits, AngleEmbedding(rotation='Y') on MI top-8 features (1-to-1 mapping: feature i → RY(angle) on qubit i). "
-        "Ansatz: StronglyEntanglingLayers(n_layers=L, wires=range(8)). Trainable params: 18L + 2 (output scale/bias). "
+        "Ansatz: StronglyEntanglingLayers(n_layers=L, wires=range(8)). Trainable params: 24L + 2 (8 qubits × 3 angles/layer + output scale/bias). "
         "L=2: 50 params, L=3: 74 params. Input: X_*_amp[:, top8] (MinMaxScaler[0,π] on train). "
         "StateSavingVQCTrainer subclass saves best weights to .pt for reproducibility. Results: L3 val-F1 0.845 → test-F1 0.776.")
 
@@ -239,7 +239,7 @@ def build_pdf():
         "A 4-qubit system can store 2^4=16 numbers in its wave heights. We pad to 16, normalize, and let quantum gates process it.",
         "4 qubits. AmplitudeEmbedding(features=x, wires=range(4), pad_with=0.0, normalize=True) — encodes 11 features into 16 amplitudes (pad 5 zeros). "
         "State prep decomposed via Mottonen construction (verified: no AmplitudeEmbedding remains, decomposed_ok=True). "
-        "Ansatz: StronglyEntanglingLayers(L). Params: 18L+2 (L2=26, L3=38, L4=50). "
+        "Ansatz: StronglyEntanglingLayers(L). Params: 12L+2 (4 qubits × 3 angles/layer + output scale/bias; L2=26, L3=38, L4=50). "
         "Circuit depth higher (60-73) due to state prep. Results: amp_L4 val-F1 0.646 (best quantum 4q), but RBF-SVM val 0.943 beats all.")
 
     # 7.4 Re-uploading

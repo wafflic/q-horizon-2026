@@ -281,7 +281,7 @@ def run_serial_timing_benchmarks() -> None:
     import sys
     sys.path.insert(0, "src")
 
-    from vqc_trainer import VQCTrainer
+    from vqc_trainer import VQCTrainer, set_output_dirs
     import pennylane as qml
     from circuit_metrics import decompose_and_count
     from sklearn.linear_model import LogisticRegression
@@ -290,6 +290,10 @@ def run_serial_timing_benchmarks() -> None:
     from sklearn.metrics import accuracy_score, f1_score
 
     d = np.load("data/processed/data_splits.npz", allow_pickle=True)
+
+    # Redirect timing runs to a throwaway dir so they NEVER pollute results/metrics.csv
+    set_output_dirs(results_dir="results/_timing_scratch", predictions_dir="results/_timing_scratch/preds")
+
     X_train_std = d["X_train_std"]
     y_train = d["y_train"]
     X_val_std = d["X_val_std"]
@@ -394,12 +398,6 @@ def run_serial_timing_benchmarks() -> None:
     timing_df = pd.DataFrame(results, columns=["model", "time_sec", "time_std"])
     timing_df.to_csv(RESULTS_DIR / "serial_timing_benchmarks.csv", index=False)
     print(f"\nTiming benchmarks saved to {RESULTS_DIR}/serial_timing_benchmarks.csv")
-
-    # Remove timing rows from metrics.csv (they contaminate the 60-row contract)
-    metrics_df = pd.read_csv(RESULTS_DIR / "metrics.csv")
-    metrics_df = metrics_df[~metrics_df["model_name"].str.startswith("timing_")]
-    metrics_df.to_csv(RESULTS_DIR / "metrics.csv", index=False)
-    print(f"Cleaned metrics.csv: {len(metrics_df)} rows (timing rows removed)")
 
 
 def main():
