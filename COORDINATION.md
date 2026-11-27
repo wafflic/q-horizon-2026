@@ -38,6 +38,18 @@ P2A: DONE (wafflic/phase2A-angle, commit c02f43a). Results: angle_L3 mean val-F1
 P2B: DONE (wafflic/phase2B-dense, commit src/person2_models.py). Results: dense_L3 val-F1 0.707; mlp_matched_L3 val-F1 0.862 (beats VQC). Test: dense_L3 0.651 F1; mlp_L3 0.833 F1.
 P2C: RUNNING (4q amplitude VQC L=2,3,4 + RBF-SVM) — launched Fri 02:00.
 P2D: RUNNING (4q re-uploading VQC R=2,3,4 + LogReg) — launched Fri 02:00.
+**New worker deadline: 08:00 Cairo Fri (extended from 05:30 per user).** Full experiment freeze still 15:00 Fri Cairo.
+Quality mandate: every step must be perfect — this project must score 100/100 on the rubric. Complete val phases fully, then ONE test-eval pass per frozen config, verified circuit metrics with decomposed_ok=True (especially AmplitudeEmbedding state-prep), clean CSV, committed code, no test leakage.
+P2C: DONE (wafflic/phase2C-amplitude, commit 6ae75b7). Results: amp_L4 mean val-F1 0.646 > amp_L3 0.601 > amp_L2 0.560; RBF-SVM val-F1 0.943 (beats all VQCs). Circuit: decomposed_ok=True all L; AmplitudeEmbedding state-prep VERIFIED.
+P2D: DONE (wafflic/phase2D-reupload, commit ad4dac1). Results: reup_R4 mean val-F1 0.536 > reup_R3 0.524 > reup_R2 0.455; LogReg val-F1 0.805. Circuit: decomposed_ok=True all R.
+All 4 Phase 2 tasks complete. 60 clean metrics rows (4 quantum families × 3 configs × 3 seeds + 4 classical × 3 seeds). 45 model states, 46 predictions collected.
+- P0 audit: DONE (wafflic/phase0-audit, commit 203cf47).
+- P1 contract: DONE + INTEGRATED on `integration` (worker branch wafflic/phase1-contract; integration commits incl. eb4e274, e15471f, 2eaae9b). Note: worker's fix report referenced commit 937dcc2, but the code fix was actually uncommitted in its worktree; coordinator verified and committed the working-tree state (eb4e274) — disclosure recorded in AI_USAGE_LOG.md. Measured pilot: full matrix ≈ 0.8 h single-worker / 0.4 h two-worker (scripts/pilot_results.json).
+- P2: tasks A (8q angle VQC + RF) and B (6q dense angle VQC + parameter-matched MLP) starting from `integration`; C (4q amplitude + RBF-SVM) and D (4q re-uploading + LogReg) after A/B settle.
+P2A: DONE (wafflic/phase2A-angle, commit c02f43a). Results: angle_L3 mean val-F1 0.803 > angle_L2 0.683; RF val-F1 0.876. Test: angle_L3 0.753/0.789/0.787 F1; RF 0.880/0.885/0.903 F1.
+P2B: DONE (wafflic/phase2B-dense, commit src/person2_models.py). Results: dense_L3 val-F1 0.707; mlp_matched_L3 val-F1 0.862 (beats VQC). Test: dense_L3 0.651 F1; mlp_L3 0.833 F1.
+P2C: RUNNING (4q amplitude VQC L=2,3,4 + RBF-SVM) — launched Fri 02:00.
+P2D: RUNNING (4q re-uploading VQC R=2,3,4 + LogReg) — launched Fri 02:00.
 Both C+D workers have ~3.5 h until report deadline 05:30; freeze 15:00 Fri remains safe (measured compute << 1 h).
 P2C: RUNNING (4q amplitude VQC L=2,3,4 + RBF-SVM) — launched Fri 02:00.
 P2D: RUNNING (4q re-uploading VQC R=2,3,4 + LogReg) — launched Fri 02:00.
