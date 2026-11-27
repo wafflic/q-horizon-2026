@@ -1,0 +1,35 @@
+{
+  "reup_R2": {
+    "depth": 20,
+    "two_qubit_gates": 8,
+    "gate_inventory": {
+      "RY": 16,
+      "RZ": 24,
+      "RX": 6,
+      "CNOT": 8
+    },
+    "decomposed_ok": true
+  },
+  "reup_R3": {
+    "depth": 30,
+    "two_qubit_gates": 12,
+    "gate_inventory": {
+      "RY": 24,
+      "RZ": 36,
+      "RX": 9,
+      "CNOT": 12
+    },
+    "decomposed_ok": true
+  },
+  "reup_R4": {
+    "depth": 40,
+    "two_qubit_gates": 16,
+    "gate_inventory": {
+      "RY": 32,
+      "RZ": 48,
+      "RX": 12,
+      "CNOT": 16
+    },
+    "decomposed_ok": true
+  }
+}

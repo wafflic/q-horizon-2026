@@ -1,0 +1,35 @@
+{
+  "amp_L2": {
+    "depth": 60,
+    "two_qubit_gates": 36,
+    "gate_inventory": {
+      "RY": 23,
+      "CNOT": 36,
+      "RZ": 25
+    },
+    "decomposed_ok": true,
+    "amplitude_embedding_decomposed_ok": true
+  },
+  "amp_L3": {
+    "depth": 67,
+    "two_qubit_gates": 40,
+    "gate_inventory": {
+      "RY": 27,
+      "CNOT": 40,
+      "RZ": 33
+    },
+    "decomposed_ok": true,
+    "amplitude_embedding_decomposed_ok": true
+  },
+  "amp_L4": {
+    "depth": 73,
+    "two_qubit_gates": 44,
+    "gate_inventory": {
+      "RY": 31,
+      "CNOT": 44,
+      "RZ": 41
+    },
+    "decomposed_ok": true,
+    "amplitude_embedding_decomposed_ok": true
+  }
+}

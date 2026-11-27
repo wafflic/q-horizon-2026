@@ -1,0 +1,51 @@
+{
+  "selection_metric": "mean validation macro-F1 across seeds [42, 100, 2026]",
+  "frozen_configs": [
+    "reup_R2",
+    "reup_R3",
+    "reup_R4",
+    "logreg(C=1.0)"
+  ],
+  "best_quantum_by_val": "reup_R4",
+  "logreg": {
+    "selected_C": 1.0
+  },
+  "summary": {
+    "reup_R2": {
+      "val_f1_per_seed": [
+        0.451542,
+        0.458874,
+        0.454108
+      ],
+      "mean_val_f1": 0.4548413333333334,
+      "std_val_f1": 0.003037859919234081
+    },
+    "reup_R3": {
+      "val_f1_per_seed": [
+        0.530327,
+        0.506223,
+        0.534641
+      ],
+      "mean_val_f1": 0.5237303333333334,
+      "std_val_f1": 0.012504204341829299
+    },
+    "reup_R4": {
+      "val_f1_per_seed": [
+        0.553282,
+        0.516756,
+        0.536608
+      ],
+      "mean_val_f1": 0.5355486666666667,
+      "std_val_f1": 0.01493047910223322
+    },
+    "logreg": {
+      "val_f1_per_seed": [
+        0.804551,
+        0.804551,
+        0.804551
+      ],
+      "mean_val_f1": 0.804551,
+      "std_val_f1": 0.0
+    }
+  }
+}
